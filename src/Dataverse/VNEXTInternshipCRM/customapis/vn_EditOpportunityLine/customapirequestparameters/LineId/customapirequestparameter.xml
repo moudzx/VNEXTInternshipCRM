@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="LineId">
+  <description default="New stable GUID for Add; existing Line GUID for Remove.">
+    <label description="New stable GUID for Add; existing Line GUID for Remove." languagecode="1033" />
+  </description>
+  <displayname default="LineId">
+    <label description="LineId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>LineId</name>
+  <type>12</type>
+</customapirequestparameter>

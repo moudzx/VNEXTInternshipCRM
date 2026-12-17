@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Total">
+  <description default="Total">
+    <label description="Total" languagecode="1033" />
+  </description>
+  <displayname default="Total">
+    <label description="Total" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>Total</name>
+  <type>2</type>
+</customapiresponseproperty>

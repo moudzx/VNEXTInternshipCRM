@@ -10,8 +10,13 @@
     <layoutxml>
       <grid name="resultset" jump="vn_linename" select="1" icon="1" preview="1">
         <row name="result" id="vn_opportunitylineid">
-          <cell name="vn_linename" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="vn_linename" width="220" />
+          <cell name="vn_product" width="160" />
+          <cell name="vn_quantity" width="90" />
+          <cell name="vn_unitprice" width="110" />
+          <cell name="vn_discountpercent" width="90" />
+          <cell name="vn_discountamount" width="110" />
+          <cell name="vn_netamount" width="120" />
         </row>
       </grid>
     </layoutxml>
@@ -21,8 +26,14 @@
         <entity name="vn_opportunityline">
           <attribute name="vn_opportunitylineid" />
           <attribute name="vn_linename" />
+          <attribute name="vn_product" />
+          <attribute name="vn_quantity" />
+          <attribute name="vn_unitprice" />
+          <attribute name="vn_discountpercent" />
+          <attribute name="vn_discountamount" />
+          <attribute name="vn_netamount" />
           <attribute name="createdon" />
-          <order attribute="vn_linename" descending="false" />
+          <order attribute="createdon" descending="false" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>

@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ExistingAccountId">
+  <description default="Present only to reuse an existing active Account.">
+    <label description="Present only to reuse an existing active Account." languagecode="1033" />
+  </description>
+  <displayname default="ExistingAccountId">
+    <label description="ExistingAccountId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>ExistingAccountId</name>
+  <type>12</type>
+</customapirequestparameter>

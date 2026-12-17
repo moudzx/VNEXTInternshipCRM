@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="WasAlreadyQualified">
+  <description default="WasAlreadyQualified">
+    <label description="WasAlreadyQualified" languagecode="1033" />
+  </description>
+  <displayname default="WasAlreadyQualified">
+    <label description="WasAlreadyQualified" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>WasAlreadyQualified</name>
+  <type>0</type>
+</customapiresponseproperty>

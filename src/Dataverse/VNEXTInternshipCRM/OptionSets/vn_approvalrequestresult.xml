@@ -44,13 +44,10 @@
         <Description description="" languagecode="1033" />
       </Descriptions>
     </option>
-    <option value="100000004" ExternalValue="" IsHidden="0">
+    <option value="100000005" IsHidden="0">
       <labels>
         <label description="Cancelled" languagecode="1033" />
       </labels>
-      <Descriptions>
-        <Description description="" languagecode="1033" />
-      </Descriptions>
     </option>
   </options>
 </optionset>

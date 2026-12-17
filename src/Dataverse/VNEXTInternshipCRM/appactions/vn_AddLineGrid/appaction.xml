@@ -1,0 +1,41 @@
+<appaction uniquename="vn_AddLineGrid">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Add Line">
+    <label description="Add Line" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Add Line">
+    <label description="Add Line" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Add a product line to this Opportunity.">
+    <label description="Add a product line to this Opportunity." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Add Line">
+    <label description="Add Line" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_opportunityline</logicalname>
+  </contextentity>
+  <contextvalue>vn_opportunityline</contextvalue>
+  <fonticon>$clientsvg:Add</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>2</location>
+  <name>vn_AddLineGrid</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.addLine</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":2,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>10.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

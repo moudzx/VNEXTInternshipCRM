@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ExistingContactId">
+  <description default="Present only (with ExistingAccountId) to reuse an existing active Contact of that Account.">
+    <label description="Present only (with ExistingAccountId) to reuse an existing active Contact of that Account." languagecode="1033" />
+  </description>
+  <displayname default="ExistingContactId">
+    <label description="ExistingContactId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>ExistingContactId</name>
+  <type>12</type>
+</customapirequestparameter>

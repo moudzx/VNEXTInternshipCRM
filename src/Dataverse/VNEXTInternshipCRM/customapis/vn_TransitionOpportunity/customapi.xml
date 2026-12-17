@@ -8,6 +8,7 @@
   <displayname default="Transition Opportunity">
     <label description="Transition Opportunity" languagecode="1033" />
   </displayname>
+  <executeprivilegename>prvReadvn_Opportunity</executeprivilegename>
   <iscustomizable>1</iscustomizable>
   <isfunction>0</isfunction>
   <isprivate>0</isprivate>

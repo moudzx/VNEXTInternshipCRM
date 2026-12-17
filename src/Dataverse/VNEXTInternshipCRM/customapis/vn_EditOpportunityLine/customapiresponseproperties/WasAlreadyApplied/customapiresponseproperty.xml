@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="WasAlreadyApplied">
+  <description default="WasAlreadyApplied">
+    <label description="WasAlreadyApplied" languagecode="1033" />
+  </description>
+  <displayname default="WasAlreadyApplied">
+    <label description="WasAlreadyApplied" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>WasAlreadyApplied</name>
+  <type>0</type>
+</customapiresponseproperty>

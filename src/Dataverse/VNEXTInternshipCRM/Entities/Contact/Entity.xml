@@ -211,11 +211,11 @@
             <Description description="Type the mobile phone number for the contact." languagecode="1033" />
           </Descriptions>
         </attribute>
-        <attribute PhysicalName="ParentCustomerId" unmodified="1">
+        <attribute PhysicalName="ParentCustomerId">
           <Type>customer</Type>
           <Name>parentcustomerid</Name>
           <LogicalName>parentcustomerid</LogicalName>
-          <RequiredLevel>none</RequiredLevel>
+          <RequiredLevel>required</RequiredLevel>
           <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
           <ImeMode>auto</ImeMode>
           <ValidForUpdateApi>1</ValidForUpdateApi>

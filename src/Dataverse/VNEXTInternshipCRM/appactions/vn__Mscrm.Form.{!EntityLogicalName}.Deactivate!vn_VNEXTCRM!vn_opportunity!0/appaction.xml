@@ -1,0 +1,32 @@
+<appaction uniquename="vn__Mscrm.Form.{!EntityLogicalName}.Deactivate!vn_VNEXTCRM!vn_opportunity!0">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Deactivate">
+    <label description="Deactivate" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Deactivate">
+    <label description="Deactivate" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltiptitle default="Deactivate">
+    <label description="Deactivate" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_opportunity</logicalname>
+  </contextentity>
+  <contextvalue>vn_opportunity</contextvalue>
+  <hidden>1</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>Mscrm.Form.{!EntityLogicalName}.Deactivate</name>
+  <onclickeventtype>0</onclickeventtype>
+  <origin>2</origin>
+  <sequence>1.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>2</visibilitytype>
+</appaction>

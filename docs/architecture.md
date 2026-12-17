@@ -1,120 +1,155 @@
-﻿# VNEXT Internship CRM — High-Level Architecture
+﻿# VNEXT Internship CRM: Architecture
 
-## Overview
+## 1. Overview
 
-The CRM is built on Microsoft Power Platform, with Dataverse as its
-central business data platform.
-
-## Architecture Diagram
+The CRM is a model-driven Power App on Microsoft Dataverse. Dataverse holds the data, the security model and all business logic. The app only presents forms and calls commands. Anything an app can do, the Web API can also do, so every rule lives on the server.
 
 ```mermaid
 flowchart TD
-    U[Sales Representatives and Managers]
-
-    APP[Model-Driven Power App]
+    U[Sales Representatives, Managers, Administrators]
+    APP[VNEXT CRM<br/>model-driven app<br/>command buttons + dialogs]
     DV[(Microsoft Dataverse)]
-    API[C# Custom APIs]
-    FLOW[Power Automate Flows]
-    AGENT[Copilot Studio Agents]
-    BI[Power BI Reports]
+    API[Custom APIs<br/>EXT10 · EXT11 · EXT12 · EXT13*]
+    GUARD[Guard plug-ins<br/>PL01 · PL02 · PL03]
+    FLOW[Power Automate*]
+    AGENT[Copilot Studio*]
+    BI[Power BI*]
 
     U --> APP
     APP <--> DV
     APP --> API
     API <--> DV
+    DV --> GUARD
     FLOW <--> DV
     AGENT --> API
-    AGENT <--> DV
     BI --> DV
-
----
-
-## Implementation Architecture
-
-### 1. Plugin Layer
-
-The backend business logic is implemented using C# plugins built on the Microsoft Dataverse SDK.
-
-| Component | Responsibility |
-|---|---|
-| `QualifyLeadPlugin` | Handles Lead qualification logic (EXT10) |
-| `TransitionOpportunityPlugin` | Enforces Opportunity lifecycle transitions (EXT11) |
-
-Shared infrastructure is organized under the `Common` namespace.
-
-### 2. Opportunity Transition API
-
-The `vn_TransitionOpportunity` Custom API exposes controlled Opportunity transitions.
-
-Supported commands:
-
-- **Advance:** Moves an Opportunity to the next permitted sales stage.
-- **Won:** Completes an Opportunity as won.
-- **Lost:** Completes an Opportunity as lost.
-
-The API delegates business validation and execution to `TransitionOpportunityPlugin`.
-
-### 3. Business Process Flow
-
-The `vn_opportunitysalesprocess` BPF represents the Opportunity sales lifecycle.
-
-Its stages are:
-
-1. Qualify
-2. Develop
-3. Propose
-4. Close
-
-The transition logic coordinates Opportunity updates with the corresponding BPF operations.
-
-### 4. Dataverse Interaction
-
-Plugins interact with Dataverse through the Organization Service.
-
-Key responsibilities include:
-
-- Retrieving and updating business records.
-- Validating Opportunity ownership and user permissions.
-- Checking required information before stage transitions.
-- Applying optimistic concurrency using row versions.
-- Maintaining transaction consistency.
-
-### 5. Security Architecture
-
-The implementation includes:
-
-- Role-based authorization.
-- Business Unit and ownership validation.
-- Controlled access to Opportunity transitions.
-- Server-side validation of business rules.
-- Privileged service execution for internal BPF operations.
-
-### 6. Execution Flow
-
-```mermaid
-flowchart TD
-    U[User] --> APP[Model-Driven App]
-    APP --> API[vn_TransitionOpportunity]
-    API --> P[TransitionOpportunityPlugin]
-    P --> AUTH[Authorization Checks]
-    AUTH --> VALID[Business Rule Validation]
-    VALID --> UPDATE[Update Opportunity]
-    UPDATE --> BPF[Update BPF]
-    BPF --> RESPONSE[Return API Response]
 ```
 
-### 7. Implementation Status
+`*` planned (M4–M5).
+
+## 2. Two kinds of server logic
+
+| Kind | Where | Purpose |
+|---|---|---|
+| **Commands** | Custom APIs bound to a record, each backed by one plug-in | Do a business operation completely, or not at all: validate, write several records, update the BPF, return ids and a correlation id |
+| **Guards** | Synchronous PreOperation steps on each table | Allow ordinary edits, block anything that would bypass a command or break a rule |
+
+A command's own writes pass through the guards too. The guards recognize them by looking at the platform's execution chain (`ParentContext`): the write is allowed when a parent context is the expected Custom API, bound to the same record and started by the same user. A caller can't fake that chain. Shared variables, tags and `Depth` are deliberately **not** used as proof, because a caller can set or influence them.
+
+```mermaid
+sequenceDiagram
+    participant App
+    participant API as vn_EditOpportunityLine
+    participant G as SalesGuardPlugin (PL02)
+    participant DV as Dataverse
+    App->>API: Add line (RowVersion, LineId, Product, Qty, Discount)
+    API->>API: authorize caller, validate inputs
+    API->>DV: Update Opportunity (IfRowVersionMatches) – latch
+    DV->>G: PreOperation Update
+    G-->>DV: allowed (parent = EXT12, same record, same user)
+    API->>DV: Create Opportunity Line
+    DV->>G: PreOperation Create
+    G-->>DV: allowed
+    API->>DV: Update Total, Max Discount, Last Progress
+    API-->>App: LineId, Total, WasAlreadyApplied, CorrelationId
+    App->>DV: Create Opportunity Line directly
+    DV->>G: PreOperation Create
+    G-->>App: CRM010 – use Add Line
+```
+
+## 3. Components
+
+### 3.1 Custom APIs
+
+| API | Bound to | Plug-in | What it does |
+|---|---|---|---|
+| `vn_QualifyLead` (EXT10) | Lead | `QualifyLeadPlugin` | Creates or reuses the Account and Contact, creates the Opportunity and its BPF, closes the Lead as Qualified and links it. Safe to repeat. |
+| `vn_TransitionOpportunity` (EXT11) | Opportunity | `TransitionOpportunityPlugin` | Advance one stage, Won (from Close only), Lost. Checks readiness and approval, keeps stage, probability and BPF in step. |
+| `vn_EditOpportunityLine` (EXT12) | Opportunity | `EditOpportunityLinePlugin` | Add or remove a line; recalculates Total and Max Discount, invalidates a pending or approved approval. Safe to repeat. |
+| `vn_ManageDealApproval` (EXT13) | Opportunity | – | Planned for M5. The guards already reserve its name. |
+
+Parameters, responses and rules are in [m3-server-logic.md](m3-server-logic.md).
+
+### 3.2 Guard plug-ins
+
+| Guard | Tables | Main rules |
+|---|---|---|
+| `MasterDataValidationPlugin` (PL01) | Account, Contact, Product | Contact needs an Account and valid email/phone; Primary Contact belongs to the Account; SKU format and uniqueness rules; price range; nothing in use is deactivated or deleted |
+| `SalesGuardPlugin` (PL02) | Lead, Opportunity, Opportunity Line, Approval Request, Opportunity Sales Process (BPF) | Lead lifecycle (New → Contacted → Qualified/Disqualified); system-maintained fields are read-only; Opportunities and Lines change only through commands; no deletes or ownership changes |
+| `ActivityHistoryPlugin` (PL03) | Task, Phone Call | Completed or cancelled activities are frozen; Regarding must be a CRM record; date and phone-call rules |
+
+### 3.3 Code structure
+
+```text
+VNEXTInternshipCRM.Plugins/
+├── Infrastructure/CrmPluginBase.cs     tracing, CRMxxx error contract, correlation id
+├── Common/
+│   ├── Constants/CrmConstants.cs       status values, stages, policy limits, role and API names
+│   ├── Context/PluginExecutionContext.cs   caller service, SystemReader, InternalWriter
+│   ├── Services/                       Authorization, ProtectedOperationScope, InternalWriter, BPF, Dataverse helpers
+│   └── Validation/                     contact points, row versions, lead qualification, argument checks
+├── Guards/                             GuardRequest + PL01, PL02, PL03
+├── Lead/QualifyLeadPlugin.cs
+└── Opportunity/                        TransitionOpportunityPlugin, EditOpportunityLinePlugin
+```
+
+## 4. Security model
+
+### 4.1 Roles and record access
+
+Privileges follow SRS §6.1 and are listed in [m2-security-configuration.md](m2-security-configuration.md). In short:
+
+| Role | Scope |
+|---|---|
+| Sales Representative | Own Leads, Opportunities and Activities; reads all Contacts and Products; creates and edits own Contacts |
+| Sales Manager | Records in their own business unit (Sales A or Sales B) |
+| Sales Administrator | Organization-wide; maintains Products; can run Opportunity commands for any owner |
+
+Sales A and Sales B can't see each other's Leads or Opportunities. This was tested in M3: Rep A2 and Manager B both got "no write access" on Rep A1's Opportunity.
+
+The plug-ins repeat these checks in `AuthorizationService` (Rep: owner only; Manager: same business unit; Admin: allowed for Opportunity commands), so a direct API call gets the same answer as the app.
+
+### 4.2 Which identity does what
+
+| Identity | Used for | Why |
+|---|---|---|
+| **Calling user** (`context.Service`) | Every business read and write | Dataverse enforces the caller's own privileges and record access |
+| **SYSTEM, read-only** (`context.SystemReader`) | Configuration reads (environment variable), role lookups, integrity checks such as "is this Product used by an open Opportunity?" or "does this LineId already belong to another Opportunity?" | The caller may not be able to see the record needed for the check. Only booleans and ids are used; nothing is returned to the caller. |
+| **Internal writer** (`context.InternalWriter`) | Creating and updating Opportunity Sales Process (BPF) records; superseding an approval request | Users have no direct write access to these records, so they can't edit them by hand. The writer is a dedicated user whose id is stored in the environment variable `vn_InternalWriterUserId`. It is not SYSTEM. |
+
+> **Development note:** `vn_InternalWriterUserId` currently points to the developer's account. Before any shared or production deployment, create a dedicated application user that has only the privileges it needs (create, read and write on `vn_opportunitysalesprocess` and `vn_approvalrequest`), and set the variable to that user.
+
+### 4.3 Error contract
+
+Every rejection is an `InvalidPluginExecutionException` with the message `CRMxxx: readable text (Correlation: <guid>)`. Platform faults are mapped as follows:
+
+- Row-version conflicts become CRM021.
+- Access-denied faults become CRM013.
+- Anything else becomes a generic CRM000.
+
+The original platform message, which can name records or users in other business units, is written only to the plug-in trace log. The full code list is in [m3-server-logic.md § Error codes](m3-server-logic.md#error-codes).
+
+## 5. Design decisions
+
+| Decision | Reason |
+|---|---|
+| Commands are Custom APIs, not form scripts | One transaction, the same rules for every client, and they can be called later from Power Automate and Copilot Studio |
+| Guards are PreOperation, synchronous | Reject before anything is saved; can fix up the incoming record (trim, stamp dates) |
+| Optimistic concurrency with `ExpectedRowVersion` plus `IfRowVersionMatches` | Two people editing the same deal can't overwrite each other silently; the loser gets CRM021 and refreshes |
+| Idempotent commands (`WasAlreadyQualified`, `WasAlreadyApplied`) | A retry after a timeout doesn't create a duplicate Opportunity or Line |
+| Client-generated `LineId` for EXT12 | Makes Add safe to repeat. The id is checked so that it can't be reused on another Opportunity. |
+| Status reason values follow the environment, not the SRS | The values were created before the SRS numbers were fixed. Changing them would mean recreating the choice columns. `CrmConstants` is the single source of truth. See [m3-server-logic.md § Status values](m3-server-logic.md#status-values). |
+| Fiscal year = calendar year, quarterly periods | Lets the "Closed Deals This Quarter" view use the `this-fiscal-period` operator |
+
+## 6. Implementation status
 
 | Component | Status |
 |---|---|
-| Dataverse data model | Implemented |
-| Model-driven application | Project component |
-| EXT10 Lead qualification plugin | Registered |
-| EXT11 Opportunity transition plugin | Registered |
-| Opportunity Custom API | Registered |
-| Opportunity BPF | Included in solution |
-| Power Automate integration | Planned / verify |
-| Copilot Studio integration | Planned / verify |
-| Power BI reporting | Planned / verify |
-
-*Note: Deployment, execution identity, and functional validation remain subject to final verification.*
+| Data model, roles, app, forms, views | Done (M1–M2) |
+| EXT10 Qualify Lead | Deployed and tested |
+| EXT11 Transition Opportunity | Deployed and tested (Advance, Won, Lost; Won with an approval waits for EXT13) |
+| Command buttons and dialogs | Deployed; tested up to the server call |
+| EXT12 Edit Opportunity Line | Deployed and tested |
+| PL01 / PL02 / PL03 guards (49 steps) | Deployed and tested |
+| EXT13 Deal approval | Planned (M5) |
+| Power Automate, Copilot Studio, Power BI, PCF | Planned |

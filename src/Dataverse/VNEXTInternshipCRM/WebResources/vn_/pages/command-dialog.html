@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNEXT CRM</title>
+<!--
+  VNEXT CRM – command dialog (web resource vn_/pages/command-dialog.html)
+  Opened by vn_/scripts/commands.js with Xrm.Navigation.navigateTo. Modes:
+    qualify  → vn_QualifyLead          (Lead)
+    won/lost → vn_TransitionOpportunity (Opportunity)
+    addline  → vn_EditOpportunityLine   (Opportunity)
+  The server validates everything; this page only collects input and shows the result.
+-->
+<style>
+  :root { --brand:#5b2c83; --brand-dark:#45206a; --accent:#f28c28; --text:#242424; --muted:#616161; --line:#d1d1d1; --error:#a4262c; --ok:#107c10; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Segoe UI Web (West European)",-apple-system,BlinkMacSystemFont,Roboto,sans-serif; font-size:14px; color:var(--text); background:#fff; }
+  main { padding:20px 24px 88px; }
+  p.intro { margin:0 0 16px; color:var(--muted); line-height:1.45; }
+  .field { margin-bottom:14px; }
+  label { display:block; font-weight:600; margin-bottom:4px; }
+  label .req { color:var(--error); margin-left:2px; }
+  input, select, textarea { width:100%; font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--text); }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--brand); outline-offset:-1px; border-color:var(--brand); }
+  textarea { min-height:84px; resize:vertical; }
+  .row { display:flex; gap:12px; } .row > .field { flex:1; }
+  .hint { font-size:12px; color:var(--muted); margin-top:3px; }
+  .choice { display:flex; gap:16px; margin:2px 0 10px; } .choice label { font-weight:400; display:flex; align-items:center; gap:6px; margin:0; } .choice input { width:auto; }
+  .summary { background:#f5f2f8; border-left:3px solid var(--brand); padding:10px 12px; border-radius:4px; margin:4px 0 14px; line-height:1.6; }
+  .summary b { font-variant-numeric:tabular-nums; }
+  .msg { display:none; padding:10px 12px; border-radius:4px; margin-bottom:14px; line-height:1.45; }
+  .msg.error { display:block; background:#fde7e9; color:var(--error); }
+  .msg.ok { display:block; background:#dff6dd; color:var(--ok); }
+  footer { position:fixed; left:0; right:0; bottom:0; padding:14px 24px; border-top:1px solid #edebe9; background:#fff; display:flex; justify-content:flex-end; gap:8px; }
+  button { font:inherit; font-weight:600; padding:7px 18px; border-radius:4px; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--text); }
+  button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  button.primary:hover { background:var(--brand-dark); }
+  button:disabled { opacity:.55; cursor:default; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div id="msg" class="msg" role="alert"></div>
+  <form id="form" autocomplete="off" novalidate></form>
+</main>
+<footer>
+  <button type="button" id="cancel">Cancel</button>
+  <button type="button" id="submit" class="primary">OK</button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------ context
+  function readData() {
+    var raw = new URLSearchParams(location.search).get("data") || "{}";
+    try { return JSON.parse(raw); } catch (e) { return JSON.parse(decodeURIComponent(raw)); }
+  }
+  var ctx = readData();
+  var API = location.origin + "/api/data/v9.2/";
+  var form = document.getElementById("form");
+  var msg = document.getElementById("msg");
+  var submitBtn = document.getElementById("submit");
+  var done = false;
+
+  function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function money(n) { return (n == null ? 0 : Number(n)).toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function todayIso(addDays) { var d = new Date(); d.setDate(d.getDate() + (addDays || 0)); return d.toISOString().slice(0, 10); }
+  function asUtcDate(v) { return v + "T00:00:00Z"; }
+  function round2(x) { var s = x < 0 ? -1 : 1; return s * Math.round(Math.abs(x) * 100 + 1e-9) / 100; }
+  function showError(t) { msg.className = "msg error"; msg.textContent = t; msg.scrollIntoView({ block:"nearest" }); }
+  function showOk(t) { msg.className = "msg ok"; msg.textContent = t; }
+  function clearMsg() { msg.className = "msg"; msg.textContent = ""; }
+
+  function request(method, path, body) {
+    return fetch(API + path, {
+      method: method, credentials: "same-origin",
+      headers: { "Accept":"application/json", "Content-Type":"application/json; charset=utf-8", "OData-Version":"4.0", "OData-MaxVersion":"4.0", "Prefer":"odata.include-annotations=\"OData.Community.Display.V1.FormattedValue\"" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = t ? JSON.parse(t) : {};
+        if (!r.ok) throw new Error(j.error && j.error.message ? j.error.message : "Request failed (" + r.status + ").");
+        return j;
+      });
+    });
+  }
+  function version(set, id) { return request("GET", set + "(" + id + ")?$select=versionnumber").then(function (r) { return String(r.versionnumber); }); }
+  function action(set, id, name, body) { return request("POST", set + "(" + id + ")/Microsoft.Dynamics.CRM." + name, body); }
+
+  function close() {
+    try {
+      var doc = window.parent && window.parent.document;
+      var btn = doc && (doc.querySelector('button[data-id="dialogCloseIconButton"]') || doc.querySelector('button[title="Close"]'));
+      if (btn) { btn.click(); return; }
+    } catch (e) { /* cross-origin host: fall through */ }
+    window.close();
+  }
+  function finish(text) {
+    done = true;
+    showOk(text + " Closing…");
+    submitBtn.disabled = true;
+    $("cancel").textContent = "Close";
+    setTimeout(close, 900);
+  }
+
+  // ------------------------------------------------------------ modes
+  var modes = {
+    qualify: {
+      label: "Qualify",
+      render: function () {
+        var name = ctx.company ? ctx.company + (ctx.need ? " – " + ctx.need : "") : "";
+        form.appendChild(el('<p class="intro">Creates the Account, Contact and Opportunity from this Lead and closes the Lead as Qualified.</p>'));
+        form.appendChild(el('<div class="field"><label for="oppName">Opportunity name<span class="req">*</span></label><input id="oppName" maxlength="200" value="' + esc(name.slice(0, 200)) + '"></div>'));
+        form.appendChild(el('<div class="field"><label for="closeDate">Expected close date<span class="req">*</span></label><input id="closeDate" type="date" min="' + todayIso() + '" value="' + todayIso(30) + '"></div>'));
+        form.appendChild(el('<div class="field"><label>Customer</label><div class="choice"><label><input type="radio" name="cust" value="new" checked> New Account and Contact from the Lead</label><label><input type="radio" name="cust" value="existing"> Existing Account</label></div></div>'));
+        form.appendChild(el('<div id="existing" class="hidden"><div class="field"><label for="acctSearch">Search Accounts</label><input id="acctSearch" placeholder="Type at least 2 letters of the Account name"><select id="acct" size="5" style="margin-top:6px"></select></div><div class="field"><label for="contact">Contact</label><select id="contact"><option value="">New Contact from the Lead</option></select><div class="hint">Pick an existing Contact of this Account, or leave it to create one from the Lead.</div></div></div>'));
+        Array.prototype.forEach.call(document.getElementsByName("cust"), function (r) {
+          r.addEventListener("change", function () { $("existing").classList.toggle("hidden", r.value !== "existing" || !r.checked); });
+        });
+        var timer;
+        $("acctSearch").addEventListener("input", function () {
+          clearTimeout(timer);
+          var q = this.value.trim();
+          timer = setTimeout(function () {
+            if (q.length < 2) { $("acct").innerHTML = ""; return; }
+            request("GET", "accounts?$select=name&$filter=statecode eq 0 and contains(name,'" + q.replace(/'/g, "''") + "')&$orderby=name&$top=20").then(function (r) {
+              $("acct").innerHTML = r.value.map(function (a) { return '<option value="' + a.accountid + '">' + esc(a.name) + "</option>"; }).join("") || '<option disabled>No active Accounts found</option>';
+            }).catch(function (e) { showError(e.message); });
+          }, 250);
+        });
+        $("acct").addEventListener("change", function () {
+          var id = this.value;
+          $("contact").innerHTML = '<option value="">New Contact from the Lead</option>';
+          if (!id) return;
+          request("GET", "contacts?$select=fullname,emailaddress1&$filter=statecode eq 0 and _parentcustomerid_value eq " + id + "&$orderby=fullname&$top=50").then(function (r) {
+            r.value.forEach(function (c) { $("contact").appendChild(el('<option value="' + c.contactid + '">' + esc(c.fullname) + (c.emailaddress1 ? " (" + esc(c.emailaddress1) + ")" : "") + "</option>")); });
+          });
+        });
+      },
+      submit: function () {
+        var body = { OpportunityName: $("oppName").value.trim(), ExpectedCloseDate: $("closeDate").value };
+        if (!body.OpportunityName) throw new Error("Enter an Opportunity name.");
+        if (!body.ExpectedCloseDate) throw new Error("Choose an expected close date.");
+        body.ExpectedCloseDate = asUtcDate(body.ExpectedCloseDate);
+        if (document.querySelector('input[name="cust"]:checked').value === "existing") {
+          if (!$("acct").value) throw new Error("Select an Account, or choose “New Account and Contact”.");
+          body.ExistingAccountId = $("acct").value;
+          if ($("contact").value) body.ExistingContactId = $("contact").value;
+        }
+        return version("vn_leads", ctx.id).then(function (rv) {
+          body.ExpectedRowVersion = rv;
+          return action("vn_leads", ctx.id, "vn_QualifyLead", body);
+        }).then(function (r) {
+          finish(r.WasAlreadyQualified ? "This Lead was already qualified." : "Lead qualified. The new Opportunity is linked on the Lead.");
+        });
+      }
+    },
+
+    won: {
+      label: "Mark Won",
+      render: function () {
+        form.appendChild(el('<div class="summary">Closed amount: <b>' + money(ctx.total) + "</b><br>The Opportunity is closed as Won at 100% probability. Deals of 50,000 or more, or with a discount above 10%, need an approved Manager approval.</div>"));
+        form.appendChild(el('<div class="field"><label for="closeDate">Actual close date<span class="req">*</span></label><input id="closeDate" type="date" value="' + todayIso() + '"></div>'));
+        form.appendChild(el('<div class="field"><label for="comments">Closing comments<span class="req">*</span></label><textarea id="comments" maxlength="2000" placeholder="What won the deal?"></textarea></div>'));
+      },
+      submit: function () { return transition("Won"); }
+    },
+
+    lost: {
+      label: "Mark Lost",
+      render: function () {
+        form.appendChild(el('<p class="intro">Closes the Opportunity as Lost. This can’t be undone.</p>'));
+        form.appendChild(el('<div class="field"><label for="reason">Loss reason<span class="req">*</span></label><select id="reason"><option value="">Loading…</option></select></div>'));
+        form.appendChild(el('<div class="field"><label for="closeDate">Actual close date<span class="req">*</span></label><input id="closeDate" type="date" value="' + todayIso() + '"></div>'));
+        form.appendChild(el('<div class="field"><label for="comments">Closing comments<span class="req">*</span></label><textarea id="comments" maxlength="2000" placeholder="What happened?"></textarea></div>'));
+        request("GET", "EntityDefinitions(LogicalName='vn_opportunity')/Attributes(LogicalName='vn_lossreason')/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet($select=Options)")
+          .then(function (r) {
+            $("reason").innerHTML = '<option value="">Choose a reason</option>' + r.OptionSet.Options.map(function (o) {
+              return '<option value="' + o.Value + '">' + esc(o.Label.UserLocalizedLabel ? o.Label.UserLocalizedLabel.Label : o.Value) + "</option>";
+            }).join("");
+          }).catch(function (e) { showError(e.message); });
+      },
+      submit: function () {
+        if (!$("reason").value) throw new Error("Choose a loss reason.");
+        return transition("Lost", { LossReason: Number($("reason").value) });
+      }
+    },
+
+    addline: {
+      label: "Add Line",
+      render: function () {
+        form.appendChild(el('<div class="field"><label for="product">Product<span class="req">*</span></label><select id="product"><option value="">Loading…</option></select></div>'));
+        form.appendChild(el('<div class="row"><div class="field"><label for="qty">Quantity<span class="req">*</span></label><input id="qty" type="number" min="0.001" max="10000" step="0.001" value="1"><div class="hint">Up to 10,000, 3 decimals</div></div><div class="field"><label for="disc">Discount %</label><input id="disc" type="number" min="0" max="30" step="0.01" value="0"><div class="hint">0–30, 2 decimals</div></div></div>'));
+        form.appendChild(el('<div id="preview" class="summary">Choose a product to see the line amount.</div>'));
+        request("GET", "vn_products?$select=vn_name,vn_sku,vn_unitprice&$filter=statecode eq 0&$orderby=vn_name&$top=500").then(function (r) {
+          $("product").innerHTML = '<option value="">Choose a product</option>' + r.value.map(function (p) {
+            return '<option value="' + p.vn_productid + '" data-price="' + p.vn_unitprice + '">' + esc(p.vn_name) + " · " + esc(p.vn_sku) + " · " + Number(p.vn_unitprice).toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:4 }) + "</option>";
+          }).join("");
+        }).catch(function (e) { showError(e.message); });
+        ["product", "qty", "disc"].forEach(function (id) { $(id).addEventListener("input", preview); });
+      },
+      submit: function () {
+        var p = $("product").value, q = Number($("qty").value), d = Number($("disc").value || 0);
+        if (!p) throw new Error("Choose a product.");
+        if (!(q > 0) || q > 10000) throw new Error("Quantity must be greater than 0 and at most 10,000.");
+        if (d < 0 || d > 30) throw new Error("Discount must be between 0 and 30%.");
+        var lineId = crypto.randomUUID ? crypto.randomUUID() : uuid();
+        return version("vn_opportunities", ctx.id).then(function (rv) {
+          return action("vn_opportunities", ctx.id, "vn_EditOpportunityLine", { Operation:"Add", ExpectedRowVersion:rv, LineId:lineId, ProductId:p, Quantity:q, DiscountPercent:d });
+        }).then(function (r) { finish("Line added. New Total: " + money(r.Total) + "."); });
+      }
+    }
+  };
+
+  function preview() {
+    var o = $("product").selectedOptions[0];
+    var price = o && o.dataset.price ? Number(o.dataset.price) : null;
+    if (price == null) { $("preview").textContent = "Choose a product to see the line amount."; return; }
+    var q = Number($("qty").value) || 0, d = Number($("disc").value) || 0;
+    var gross = round2(q * price), disc = round2(gross * d / 100);
+    $("preview").innerHTML = "Gross <b>" + money(gross) + "</b> − discount <b>" + money(disc) + "</b> = net <b>" + money(gross - disc) + "</b>";
+  }
+
+  function transition(command, extra) {
+    var body = { Command: command, Comments: $("comments").value.trim(), ActualCloseDate: $("closeDate").value };
+    if (!body.Comments) throw new Error("Enter closing comments.");
+    if (!body.ActualCloseDate) throw new Error("Choose the actual close date.");
+    body.ActualCloseDate = asUtcDate(body.ActualCloseDate);
+    for (var k in extra || {}) body[k] = extra[k];
+    return version("vn_opportunities", ctx.id).then(function (rv) {
+      body.ExpectedRowVersion = rv;
+      return action("vn_opportunities", ctx.id, "vn_TransitionOpportunity", body);
+    }).then(function () { finish("Opportunity closed as " + command + "."); });
+  }
+
+  function uuid() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = crypto.getRandomValues(new Uint8Array(1))[0] % 16; return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  }
+
+  // ------------------------------------------------------------ wiring
+  var mode = modes[ctx.mode];
+  if (!mode || !ctx.id) {
+    showError("This dialog was opened without a valid command.");
+    submitBtn.disabled = true;
+  } else {
+    submitBtn.textContent = mode.label;
+    mode.render();
+    var first = form.querySelector("input,select,textarea"); if (first) first.focus();
+  }
+
+  $("cancel").addEventListener("click", close);
+  form.addEventListener("submit", function (e) { e.preventDefault(); submitBtn.click(); });
+  submitBtn.addEventListener("click", function () {
+    if (done || !mode) return;
+    clearMsg();
+    var label = submitBtn.textContent;
+    try {
+      submitBtn.disabled = true; submitBtn.textContent = "Working…";
+      Promise.resolve(mode.submit()).catch(function (e) { showError(e.message); })
+        .then(function () { if (!done) { submitBtn.disabled = false; submitBtn.textContent = label; } });
+    } catch (e) {
+      showError(e.message); submitBtn.disabled = false; submitBtn.textContent = label;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -28,7 +28,21 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
         public Guid CreateForOpportunity(Guid opportunityId)
         {
             if (opportunityId == Guid.Empty) throw CrmPluginException.Create("CRM001", "A valid Opportunity ID is required.");
-            if (FindInstances(opportunityId).Count != 0)
+            List<Entity> existing = FindInstances(opportunityId);
+            if (existing.Count == 1 && IsFreshInstance(existing[0]))
+            {
+                // Dataverse starts the BPF automatically when the creating user has Create rights on it
+                // (for example a System Administrator). Adopt that instance instead of creating a second one.
+                Entity found = existing[0];
+                if (string.IsNullOrWhiteSpace(found.GetAttributeValue<string>("traversedpath")))
+                {
+                    var fix = new Entity(BpfEntity, found.Id);
+                    fix["traversedpath"] = StageIds[0].ToString("D");
+                    service.Update(fix);
+                }
+                return found.Id;
+            }
+            if (existing.Count != 0)
                 throw CrmPluginException.Create("CRM005", "An Opportunity BPF instance already exists; duplicate creation is refused.");
             var row = new Entity(BpfEntity);
             row["bpf_name"] = "Opportunity Sales Process";
@@ -86,6 +100,14 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
                 (row.GetAttributeValue<OptionSetValue>("statuscode")?.Value ?? -1) != 1)
                 throw CrmPluginException.Create("CRM005", "The Opportunity BPF instance is not Active.");
             return row;
+        }
+
+        private static bool IsFreshInstance(Entity row)
+        {
+            return row.GetAttributeValue<EntityReference>("processid")?.Id == ProcessId &&
+                   (row.GetAttributeValue<OptionSetValue>("statecode")?.Value ?? -1) == 0 &&
+                   (row.GetAttributeValue<OptionSetValue>("statuscode")?.Value ?? -1) == 1 &&
+                   (row.GetAttributeValue<EntityReference>("activestageid")?.Id ?? StageIds[0]) == StageIds[0];
         }
 
         private List<Entity> FindInstances(Guid opportunityId)

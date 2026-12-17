@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ProductId">
+  <description default="Add only.">
+    <label description="Add only." languagecode="1033" />
+  </description>
+  <displayname default="ProductId">
+    <label description="ProductId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>ProductId</name>
+  <type>12</type>
+</customapirequestparameter>

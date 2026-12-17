@@ -48,6 +48,23 @@ Its privileges were configured for all three sales roles:
 
 Hierarchy Security remains disabled.
 
+## M3 Changes (December 2026)
+
+| Role | Change | Reason |
+|---|---|---|
+| Sales Representative | Contact: Create Basic, Read Organization, Write Basic, Append Basic, Append To Organization | Reps create Contacts during qualification and must see existing Contacts to reuse them |
+| Sales Administrator | Approval Request: Read Organization | Admins review approvals across business units |
+
+The Opportunity Sales Process (BPF) privileges stay read-only for all three roles. BPF records are written only by the internal writer user (see `docs/architecture.md` §4.2).
+
+### Verified in M3
+
+- Business unit isolation: Rep A2 (same BU, not owner) and Manager B (other BU) are both refused write access to Rep A1's Opportunity. Rep B1 can't qualify a Sales A Lead (CRM013).
+- Runtime BPF access: Qualify creates exactly one BPF instance, and Advance moves it. Users can't create or edit BPF records directly.
+- Reps can't create Products (platform privilege error); the Sales Admin can.
+
+Limitation 2 below is now resolved. Limitation 3 is resolved for the BPF.
+
 ## Known Limitations
 
 1. Task and Phone Call tables were not available in the security-role editor. Activity Pointer privileges were configured instead. Task/Phone Call-specific privileges remain unverified.

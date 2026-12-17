@@ -1,0 +1,20 @@
+<customapi uniquename="vn_QualifyLead">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>1</bindingtype>
+  <boundentitylogicalname>vn_lead</boundentitylogicalname>
+  <description default="EXT10 — converts a Contacted Lead into one Opportunity with explicit customer selection (BRD/SRS §7.1).">
+    <label description="EXT10 — converts a Contacted Lead into one Opportunity with explicit customer selection (BRD/SRS §7.1)." languagecode="1033" />
+  </description>
+  <displayname default="Qualify Lead">
+    <label description="Qualify Lead" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadvn_Lead</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>vn_QualifyLead</name>
+  <plugintypeid>
+    <plugintypeexportkey>1f7e2173-681d-4a70-82da-e1ab3dcd1dd5</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

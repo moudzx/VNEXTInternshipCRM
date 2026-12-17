@@ -102,6 +102,7 @@
     <RolePrivilege name="prvReadUserEntityUISettings" level="Basic" />
     <RolePrivilege name="prvReadUserQuery" level="Basic" />
     <RolePrivilege name="prvReadUserSettings" level="Global" />
+    <RolePrivilege name="prvReadvn_ApprovalRequest" level="Global" />
     <RolePrivilege name="prvReadvn_Lead" level="Global" />
     <RolePrivilege name="prvReadvn_Opportunity" level="Global" />
     <RolePrivilege name="prvReadvn_OpportunityLine" level="Global" />

@@ -1,0 +1,41 @@
+<appaction uniquename="vn_MarkLost">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Mark as Lost">
+    <label description="Mark as Lost" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Mark Lost">
+    <label description="Mark Lost" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Close the Opportunity as Lost with a reason.">
+    <label description="Close the Opportunity as Lost with a reason." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Mark as Lost">
+    <label description="Mark as Lost" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_opportunity</logicalname>
+  </contextentity>
+  <contextvalue>vn_opportunity</contextvalue>
+  <fonticon>$clientsvg:Cancel</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_MarkLost</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.markLost</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":2,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>30.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="DiscountPercent">
+  <description default="Add only: 0–30, up to 2 decimals. Default 0.">
+    <label description="Add only: 0–30, up to 2 decimals. Default 0." languagecode="1033" />
+  </description>
+  <displayname default="DiscountPercent">
+    <label description="DiscountPercent" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>DiscountPercent</name>
+  <type>2</type>
+</customapirequestparameter>

@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ExpectedRowVersion">
+  <description default="Opportunity RowVersion/ETag last read.">
+    <label description="Opportunity RowVersion/ETag last read." languagecode="1033" />
+  </description>
+  <displayname default="ExpectedRowVersion">
+    <label description="ExpectedRowVersion" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>ExpectedRowVersion</name>
+  <type>10</type>
+</customapirequestparameter>

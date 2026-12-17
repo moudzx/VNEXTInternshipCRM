@@ -686,7 +686,7 @@
           <Type>nvarchar</Type>
           <Name>vn_name</Name>
           <LogicalName>vn_name</LogicalName>
-          <RequiredLevel>none</RequiredLevel>
+          <RequiredLevel>required</RequiredLevel>
           <DisplayMask>PrimaryName|ValidForAdvancedFind|ValidForForm|ValidForGrid|RequiredForForm</DisplayMask>
           <ImeMode>auto</ImeMode>
           <ValidForUpdateApi>1</ValidForUpdateApi>
@@ -713,7 +713,7 @@
           <IsRetrievable>1</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
           <Format>text</Format>
-          <MaxLength>850</MaxLength>
+          <MaxLength>200</MaxLength>
           <Length>1700</Length>
           <displaynames>
             <displayname description="Product Name" languagecode="1033" />

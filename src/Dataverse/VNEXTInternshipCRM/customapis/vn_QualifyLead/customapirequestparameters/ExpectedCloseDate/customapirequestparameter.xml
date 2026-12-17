@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ExpectedCloseDate">
+  <description default="Date only; on or after today (UTC).">
+    <label description="Date only; on or after today (UTC)." languagecode="1033" />
+  </description>
+  <displayname default="ExpectedCloseDate">
+    <label description="ExpectedCloseDate" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>ExpectedCloseDate</name>
+  <type>1</type>
+</customapirequestparameter>

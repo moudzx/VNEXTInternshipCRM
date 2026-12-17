@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="vn_InternalWriterUserId">
+  <description default="systemuserid of the least-privilege internal writer used by EXT10–EXT13 for BPF and Approval Request writes (SR03). Replace the development value with a dedicated service user.">
+    <label description="systemuserid of the least-privilege internal writer used by EXT10–EXT13 for BPF and Approval Request writes (SR03). Replace the development value with a dedicated service user." languagecode="1033" />
+  </description>
+  <displayname default="Internal Writer User Id">
+    <label description="Internal Writer User Id" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

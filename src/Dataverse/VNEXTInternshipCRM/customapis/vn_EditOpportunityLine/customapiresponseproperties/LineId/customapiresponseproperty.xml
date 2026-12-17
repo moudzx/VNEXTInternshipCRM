@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="LineId">
+  <description default="LineId">
+    <label description="LineId" languagecode="1033" />
+  </description>
+  <displayname default="LineId">
+    <label description="LineId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>LineId</name>
+  <type>12</type>
+</customapiresponseproperty>

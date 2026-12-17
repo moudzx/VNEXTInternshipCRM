@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Quantity">
+  <description default="Add only: &gt; 0, &lt;= 10,000, up to 3 decimals.">
+    <label description="Add only: &gt; 0, &lt;= 10,000, up to 3 decimals." languagecode="1033" />
+  </description>
+  <displayname default="Quantity">
+    <label description="Quantity" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>Quantity</name>
+  <type>2</type>
+</customapirequestparameter>

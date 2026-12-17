@@ -1,0 +1,41 @@
+<appaction uniquename="vn_QualifyLead">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Qualify Lead">
+    <label description="Qualify Lead" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Qualify">
+    <label description="Qualify" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Create the Account, Contact and Opportunity from this Contacted Lead.">
+    <label description="Create the Account, Contact and Opportunity from this Contacted Lead." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Qualify Lead">
+    <label description="Qualify Lead" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_lead</logicalname>
+  </contextentity>
+  <contextvalue>vn_lead</contextvalue>
+  <fonticon>$clientsvg:Accept</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_QualifyLead</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.qualifyLead</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":2,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>10.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>
