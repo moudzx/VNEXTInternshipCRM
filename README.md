@@ -1,4 +1,4 @@
-﻿# VNEXT Internship CRM
+# VNEXT Internship CRM
 
 A sales CRM built on Microsoft Power Platform for the **VNEXT Internship 2026**. Sales representatives work Leads, qualify them into Opportunities, build quotes from Products, and move each deal through a four-stage sales process. All business rules are enforced on the server, so they hold no matter how a record is changed: the app, the Web API, Excel import or a flow.
 
@@ -8,7 +8,8 @@ A sales CRM built on Microsoft Power Platform for the **VNEXT Internship 2026**.
 | Solution | `VNEXTInternshipCRM` (unmanaged), publisher prefix `vn` |
 | App | **VNEXT CRM** (model-driven) |
 | Server logic | `VNEXTInternshipCRM.Plugins` (C#, .NET Framework 4.8) |
-| Milestone | M3 complete (server logic). M4–M5 planned. |
+| Code component | `VNEXT.DealHealthPanel` (PCF, React + Fluent UI v9) |
+| Milestone | M3 complete. M4 Part 1 (Deal Health PCF) done; Part 2 (Sales Rep Workbench code app) next. M5 planned. |
 
 ## How it fits together
 
@@ -21,13 +22,15 @@ flowchart LR
     PL <--> DV
     DV -- every write --> G[Guard plug-ins<br/>PL01 · PL02 · PL03]
     PL --> BPF[Opportunity Sales Process BPF]
+    APP --> PCF[Deal Health Panel<br/>read-only PCF]
 ```
 
 - **Commands** (Qualify Lead, Advance / Won / Lost, Add / Remove Line) are Custom APIs. They validate, write and return a correlation id in one transaction.
 - **Guards** run synchronously on every create, update, delete, assign and state change. They block anything that would bypass a command, such as creating an Opportunity by hand, editing the Total, or reopening a closed Lead.
+- **Deal Health Panel** is a read-only PCF on the Opportunity form. It explains whether an open deal is Healthy, At Risk (with every reason), Closed or missing data (BR30). It never writes data.
 - **Security roles** decide who can see what (Rep: own records, Manager: own business unit, Admin: everything). The plug-ins check the same rules again, so they can't be bypassed with an API call.
 
-Details: [docs/architecture.md](docs/architecture.md) and [docs/m3-server-logic.md](docs/m3-server-logic.md).
+Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md](docs/m3-server-logic.md) and [docs/m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md).
 
 ## What's implemented
 
@@ -38,7 +41,8 @@ Details: [docs/architecture.md](docs/architecture.md) and [docs/m3-server-logic.
 | App and UX | VNEXT CRM app, site map icons, header logo and theme, forms, views ("Closed Deals This Quarter", etc.) |
 | Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03, internal writer for BPF records |
 | Command buttons (M3) | Qualify, Advance Stage, Mark Won, Mark Lost, Add Line, Remove Line, with input dialogs (`src/WebResources/`) |
-| Planned | Deal approval `vn_ManageDealApproval` (EXT13, M5), Power Automate, Copilot Studio, Power BI, PCF |
+| Deal Health PCF (M4) | `VNEXT.DealHealthPanel` at the top of the Opportunity form: Healthy / At Risk / Closed / Data unavailable, with reasons and source dates (`src/PCF/`) |
+| Planned | Sales Rep Workbench hosted code app (M4 Part 2), deal approval `vn_ManageDealApproval` (EXT13, M5), Power Automate, Copilot Studio, Power BI |
 
 ## Repository layout
 
@@ -48,6 +52,8 @@ VNEXTInternshipCRM/
 ├── src/
 │   ├── Dataverse/           Unpacked solution (export + unpack)
 │   ├── WebResources/vn_/    Command script and dialog page
+│   ├── PCF/
+│   │   └── DealHealthPanel/     Deal Health code component (React, Fluent UI v9)
 │   └── Plugins/
 │       └── VNEXTInternshipCRM.Plugins/
 │           ├── Lead/            EXT10 Qualify Lead
@@ -65,11 +71,13 @@ dotnet build src/Plugins/VNEXTInternshipCRM.Plugins -c Release
 pac auth create --environment https://orgf853e839.crm4.dynamics.com
 # Update the existing assembly in place (keep AssemblyVersion 1.0.0.0):
 #   Plug-in Registration Tool → Update → bin/Release/net48/VNEXTInternshipCRM.Plugins.dll
+# Deal Health PCF (raise the manifest version first):
+cd src/PCF/DealHealthPanel; npm run build; pac pcf push --publisher-prefix vn; cd ../../..
 pac solution export --name VNEXTInternshipCRM --path exports/VNEXTInternshipCRM.zip --managed false --overwrite
 pac solution unpack --zipfile exports/VNEXTInternshipCRM.zip --folder src/Dataverse/VNEXTInternshipCRM --packagetype Unmanaged --allowDelete true --allowWrite true
 ```
 
-The full procedure, the step registrations and the deployment log are in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+The full procedure, the step registrations and the deployment log are in [docs/deployment-guide.md](docs/deployment-guide.md).
 
 ## Documentation
 
@@ -79,7 +87,8 @@ The full procedure, the step registrations and the deployment log are in [docs/D
 | [m1-dataverse-foundation.md](docs/m1-dataverse-foundation.md) | Tables, columns, relationships (M1) |
 | [m2-security-configuration.md](docs/m2-security-configuration.md) | Roles, business units, test users (M2) |
 | [m3-server-logic.md](docs/m3-server-logic.md) | Custom APIs, guards, error codes, registrations, test results (M3) |
-| [DEPLOYMENTS.md](docs/DEPLOYMENTS.md) | Build, deploy, post-deploy checks, deployment log |
+| [m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md) | Deal Health PCF: rules, inputs, accessibility, build and deploy, problems solved (M4) |
+| [deployment-guide.md](docs/deployment-guide.md) | Build, deploy, post-deploy checks, deployment log |
 | [environment-readiness.md](docs/environment-readiness.md) | Tooling and environment set-up |
 | [synthetic-data-policy.md](docs/synthetic-data-policy.md) | Rules for test data |
 
@@ -93,3 +102,5 @@ The full procedure, the step registrations and the deployment log are in [docs/D
 ## Status
 
 M3 server logic is deployed and tested in the development environment (December 2026). The test matrix and the known gaps are in [m3-server-logic.md](docs/m3-server-logic.md#test-results).
+
+M4 Part 1, the Deal Health PCF, is deployed on the Opportunity form and checked on open and closed deals (20 December 2026). The Rep A / Rep B journeys and the Sales Rep Workbench (Part 2) are next.

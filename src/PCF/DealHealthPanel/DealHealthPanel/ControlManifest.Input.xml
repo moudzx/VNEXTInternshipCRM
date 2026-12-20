@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest>
+  <control namespace="VNEXT"
+           constructor="DealHealthPanel"
+           version="0.0.1"
+           display-name-key="Deal Health Panel"
+           description-key="Read-only panel that explains whether an Opportunity is Healthy, At Risk, Closed or has missing data (BR30)."
+           control-type="virtual">
+
+    <external-service-usage enabled="false"></external-service-usage>
+
+    <!-- The column the control is placed on -->
+    <property name="lastProgressOn"
+              display-name-key="Last Progress On"
+              description-key="Bind to vn_lastprogresson"
+              of-type="DateAndTime.DateAndTime"
+              usage="bound"
+              required="true" />
+
+    <!-- Extra columns the control reads -->
+    <property name="expectedCloseDate"
+              display-name-key="Expected Close Date"
+              description-key="Bind to vn_expectedclosedate"
+              of-type="DateAndTime.DateOnly"
+              usage="bound"
+              required="true" />
+
+    <property name="nextFollowupDate"
+              display-name-key="Next Follow-up Date"
+              description-key="Bind to vn_nextfollowupdate"
+              of-type="DateAndTime.DateOnly"
+              usage="bound"
+              required="true" />
+
+    <property name="stage"
+              display-name-key="Stage"
+              description-key="Bind to vn_stage"
+              of-type="OptionSet"
+              usage="bound"
+              required="true" />
+
+    <property name="stateCode"
+              display-name-key="Status"
+              description-key="Bind to statecode (Open/Closed)"
+              of-type="OptionSet"
+              usage="bound"
+              required="true" />
+
+    <property name="nextStep"
+              display-name-key="Next Step"
+              description-key="Bind to vn_nextstep"
+              of-type="SingleLine.Text"
+              usage="bound"
+              required="true" />
+
+    <resources>
+      <code path="index.ts" order="1" />
+      <platform-library name="React" version="16.14.0" />
+      <!-- Power Apps accepts Fluent 9.4.0 to 9.46.2 here (it loads its own newer Fluent at runtime). -->
+      <platform-library name="Fluent" version="9.46.2" />
+    </resources>
+  </control>
+</manifest>

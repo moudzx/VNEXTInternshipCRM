@@ -1,0 +1,7 @@
+{
+  "name": "@fluentui/react-icons",
+  "version": "2.0.348",
+  "description": "Local stand-in. The Deal Health Panel uses no icons, and Power Apps provides the real Fluent library at runtime. Remove the 'overrides' entry in ../../package.json to install the real icon pack.",
+  "main": "index.js",
+  "types": "index.d.ts"
+}

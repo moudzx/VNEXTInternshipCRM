@@ -1,4 +1,4 @@
-# M1 — Dataverse Foundation
+# M1: Dataverse Foundation
 
 ## 1. Objective
 

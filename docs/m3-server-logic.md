@@ -314,6 +314,6 @@ Run on 17 December 2026 against the development environment, using the M2 test u
 ## Known follow-ups
 
 1. Replace the internal writer placeholder (`vn_InternalWriterUserId`) with a dedicated least-privilege application user.
-2. Export and unpack the solution (`docs/DEPLOYMENTS.md` §7) so `src/Dataverse` contains the new Custom APIs, steps, environment variable, role changes, view and option set.
+2. Export and unpack the solution (`docs/deployment-guide.md` §7) so `src/Dataverse` contains the new Custom APIs, steps, environment variable, role changes, view and option set.
 3. Implement EXT13 `vn_ManageDealApproval` (M5), then run the Won and approval tests.
 4. Sign in as Rep A1 and click through Qualify → Add Line → Advance Stage → Mark Won once, to confirm the buttons end to end.

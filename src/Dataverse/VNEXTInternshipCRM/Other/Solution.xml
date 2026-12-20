@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26112.164" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.164" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00164">
+<ImportExportXml version="9.2.26113.166" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.166" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00166">
   <SolutionManifest>
     <UniqueName>VNEXTInternshipCRM</UniqueName>
     <LocalizedNames>
@@ -98,6 +98,7 @@
       <RootComponent type="29" id="{dd6dd9e5-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="60" id="{517ad394-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="60" id="{88eb1960-abe8-f111-84e7-7ced8d420da8}" behavior="0" />
+      <RootComponent type="61" schemaName="cc_VNEXT.DealHealthPanel/bundle.js" behavior="0" />
       <RootComponent type="61" schemaName="vn_/backup/form-layouts-2026-12-17.xml" behavior="0" />
       <RootComponent type="61" schemaName="vn_/backup/form-layouts-2026-12-17-b.xml" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/accounts.svg" behavior="0" />
@@ -215,14 +216,14 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="formattedscheduledend" displayName="Formatted End Date" parentSchemaName="activitypointer" parentDisplayName="Activity" solution="msft_ActivitiesInfra_Extensions (9.2.0.81)">
-          <package appName="msdynce_Activities" version="9.0.26112.261124005">msdynce_EnableUCIByDefault (9.0.26112.261124005)</package>
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
           <package appName="ActivitiesInfra Package" version="1.0.0.0">msft_ActivitiesInfra_Anchor (1.0.0.0)</package>
         </Required>
         <Dependent type="26" schemaName="My Activities Due Today" displayName="My Activities Due Today" parentSchemaName="activitypointer" parentDisplayName="Activity" id="{c1876134-a4e8-f111-84e7-7ced8d420da8}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="2" schemaName="formattedscheduledend" displayName="Formatted End Date" parentSchemaName="activitypointer" parentDisplayName="Activity" solution="msft_ActivitiesInfra_Extensions (9.2.0.81)">
-          <package appName="msdynce_Activities" version="9.0.26112.261124005">msdynce_EnableUCIByDefault (9.0.26112.261124005)</package>
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
           <package appName="ActivitiesInfra Package" version="1.0.0.0">msft_ActivitiesInfra_Anchor (1.0.0.0)</package>
         </Required>
         <Dependent type="26" schemaName="My Overdue Activities" displayName="My Overdue Activities" parentSchemaName="activitypointer" parentDisplayName="Activity" id="{ffb665b1-a4e8-f111-84e7-7ced8d420da8}" />
@@ -301,7 +302,7 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="60" displayName="Task" parentDisplayName="Task" solution="msdynce_Activities (9.0.1.2033)" id="{16654191-19ad-48ca-9e46-c4b4fbdad76f}">
-          <package appName="msdynce_Activities" version="9.0.26112.261124005">msdynce_EnableUCIByDefault (9.0.26112.261124005)</package>
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
         </Required>
         <Dependent type="60" displayName="Task" parentDisplayName="Task" id="{16654191-19ad-48ca-9e46-c4b4fbdad76f}" />
       </MissingDependency>
@@ -325,7 +326,7 @@
       </MissingDependency>
       <MissingDependency>
         <Required type="60" displayName="Phone Call" parentDisplayName="Phone Call" solution="msdynce_Activities (9.0.1.2033)" id="{a91390a5-99bb-4d10-9eee-3a5c87f841f1}">
-          <package appName="msdynce_Activities" version="9.0.26112.261124005">msdynce_EnableUCIByDefault (9.0.26112.261124005)</package>
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
         </Required>
         <Dependent type="60" displayName="Phone Call" parentDisplayName="Phone Call" id="{a91390a5-99bb-4d10-9eee-3a5c87f841f1}" />
       </MissingDependency>
@@ -336,22 +337,26 @@
         <Dependent type="60" displayName="Contact" parentDisplayName="Contact" id="{1fed44d1-ae68-4a41-bd2b-f13acac4acfa}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.2006)">
-          <package appName="Base Custom Controls" version="9.0.2611.2006">BaseCustomControlsCore (9.0.2611.2006)</package>
+        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.3009)">
+          <package appName="Base Custom Controls" version="9.0.2611.3009">BaseCustomControlsCore (9.0.2611.3009)</package>
         </Required>
         <Dependent type="60" displayName="Contact" parentDisplayName="Contact" id="{1fed44d1-ae68-4a41-bd2b-f13acac4acfa}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.2006)">
-          <package appName="Base Custom Controls" version="9.0.2611.2006">BaseCustomControlsCore (9.0.2611.2006)</package>
+        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.3009)">
+          <package appName="Base Custom Controls" version="9.0.2611.3009">BaseCustomControlsCore (9.0.2611.3009)</package>
         </Required>
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.2006)">
-          <package appName="Base Custom Controls" version="9.0.2611.2006">BaseCustomControlsCore (9.0.2611.2006)</package>
+        <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.3009)">
+          <package appName="Base Custom Controls" version="9.0.2611.3009">BaseCustomControlsCore (9.0.2611.3009)</package>
         </Required>
         <Dependent type="60" displayName="Contact form" parentDisplayName="Contact" id="{a8962a4d-a9e4-f111-84e8-7ced8d420da8}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="66" schemaName="vn_VNEXT.DealHealthPanel" displayName="vn_VNEXT.DealHealthPanel" solution="Active" />
+        <Dependent type="60" displayName="Information" parentDisplayName="Opportunity" id="{fe5d64c8-5131-432b-8da1-e171618db726}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="appactionrule" displayName="msdyn_Mscrm.CreateSelectedEntityPermission!1" solution="msdyn_SystemAppActions (9.1.0.57)" id.uniquename="msdyn_Mscrm.CreateSelectedEntityPermission!1">

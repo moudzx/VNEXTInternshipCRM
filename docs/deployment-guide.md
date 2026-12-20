@@ -13,12 +13,14 @@
 | Environment variable | `vn_InternalWriterUserId` |
 | Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html` (source in `src/WebResources/`) |
 | Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
+| Code component (PCF) | `vn_VNEXT.DealHealthPanel` on the Opportunity form **Information** (source `src/PCF/DealHealthPanel/`); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
 | BPF | Opportunity Sales Process (`vn_opportunitysalesprocess`): Qualify → Develop → Propose → Close |
 
 ## 2. Prerequisites
 
 - Windows with Visual Studio 2022 or the .NET SDK, plus the .NET Framework 4.8 Developer Pack
 - Power Platform CLI (`pac`) 2.x
+- Node.js LTS and npm (for the PCF)
 - Plug-in Registration Tool (`pac tool prt`)
 - A System Administrator or System Customizer account in the environment
 
@@ -74,6 +76,16 @@ If anything fails, copy the correlation id from the error message and look it up
 
 Edit the files under `src/WebResources/vn_/`, upload them over the existing web resources (maker portal → Solutions → VNEXTInternshipCRM → Web resources, or `pac` tooling), then **Publish all customizations**. If a button change doesn't show, open the app with `&flags=DisableCommandBarCache=true` once.
 
+### Updating the Deal Health PCF
+
+```powershell
+cd src/PCF/DealHealthPanel
+npm run build                         # must end with "[build] Succeeded"
+pac pcf push --publisher-prefix vn    # after raising version in ControlManifest.Input.xml
+```
+
+If the push fails with `SolutionPackager.log ... being used by another process`, run `dotnet build-server shutdown`, delete `obj\PowerAppsToolsTemp_vn`, and push again. The control is already in the solution and on the form, so a push is enough; then export and unpack (§7).
+
 ## 7. Keep the repository in sync
 
 After any change made in the maker portal:
@@ -81,13 +93,14 @@ After any change made in the maker portal:
 ```powershell
 pac solution export --name VNEXTInternshipCRM --path exports/VNEXTInternshipCRM.zip --managed false --overwrite
 pac solution unpack --zipfile exports/VNEXTInternshipCRM.zip --folder src/Dataverse/VNEXTInternshipCRM --packagetype Unmanaged --allowDelete true --allowWrite true
-git add src/Dataverse exports && git commit -m "Sync solution"
+git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 ```
 
 ## 8. Rollback
 
 - **Assembly:** update it again with the previous DLL from git (`git checkout <tag> -- src/Plugins`, then rebuild). There is no database migration.
 - **Steps:** disable a step in the Plug-in Registration Tool instead of deleting it.
+- **PCF:** push the previous source from git (`git checkout <tag> -- src/PCF`) with a **higher** version number, because Dataverse ignores a lower one. To hide the panel quickly, remove the Deal Health section from the Opportunity form and publish.
 - **Form layouts:** the layouts from before M3 are saved in web resources `vn_/backup/form-layouts-2026-12-17.xml` and `-b.xml`.
 
 ## 9. Deployment log
@@ -106,3 +119,6 @@ git add src/Dataverse exports && git commit -m "Sync solution"
 | 2026-12-17 | Command buttons: web resources `vn_/scripts/commands.js` and `vn_/pages/command-dialog.html`; 7 commands (Qualify, Advance Stage, Mark Won, Mark Lost, Add Line ×2, Remove Line); Delete/Deactivate hidden where the server always rejects them | Claude |
 | 2026-12-17 | "Active Opportunity Lines" view: product, quantity, price, discount and net columns | Claude |
 | 2026-12-17 | Assembly file version 1.0.2.0: Qualify adopts a BPF instance that Dataverse started automatically (fix for CRM005 when an admin qualifies) | Claude |
+| 2026-12-20 | Deal Health PCF `vn_VNEXT.DealHealthPanel` 0.0.1 pushed and added to the solution (React virtual control, Fluent 9.46.2 in the manifest) | M. Mostafa |
+| 2026-12-20 | Opportunity form **Information**: new first section "Deal Health" with the PCF; `stateCode` bound to `statecode`; duplicate Last Progress On removed; "Save as" copy of the form deleted | Claude |
+| 2026-12-20 | Deal Health bundle updated: full-width layout, colored status edge, Status Reason handled as Open/Closed | Claude |

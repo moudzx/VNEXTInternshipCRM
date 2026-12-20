@@ -1,4 +1,4 @@
-﻿# VNEXT Internship CRM: Architecture
+# VNEXT Internship CRM: Architecture
 
 ## 1. Overview
 
@@ -93,6 +93,10 @@ VNEXTInternshipCRM.Plugins/
 └── Opportunity/                        TransitionOpportunityPlugin, EditOpportunityLinePlugin
 ```
 
+### 3.4 Deal Health PCF
+
+A read-only virtual (React) control on the Opportunity form. It gets six columns from the form (Last Progress On, Expected Close Date, Next Follow-up Date, Stage, Status, Next Step), applies the BR30 rules in the browser, and shows the result. It makes no Web API calls and has no outputs, so it can never be a second source of business logic or change data: the server-side guards stay the only authority. It sees only records the user can already open, because it reads values from the user's own form.
+
 ## 4. Security model
 
 ### 4.1 Roles and record access
@@ -152,4 +156,6 @@ The original platform message, which can name records or users in other business
 | EXT12 Edit Opportunity Line | Deployed and tested |
 | PL01 / PL02 / PL03 guards (49 steps) | Deployed and tested |
 | EXT13 Deal approval | Planned (M5) |
-| Power Automate, Copilot Studio, Power BI, PCF | Planned |
+| Deal Health PCF (`VNEXT.DealHealthPanel`) | Deployed on the Opportunity form (M4 Part 1); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
+| Sales Rep Workbench code app | Next (M4 Part 2) |
+| Power Automate, Copilot Studio, Power BI | Planned |

@@ -1,4 +1,4 @@
-# M2 Security Configuration
+# M2: Security Configuration
 
 ## Security Roles
 

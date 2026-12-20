@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{3f141d58-e23e-4dc5-8add-802950545237}</WebResourceId>
+  <Name>cc_VNEXT.DealHealthPanel/bundle.js</Name>
+  <DisplayName>bundle.js</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>0</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/cc_VNEXTDealHealthPanelbundlejs3F141D58-E23E-4DC5-8ADD-802950545237</FileName>
+</WebResource>
