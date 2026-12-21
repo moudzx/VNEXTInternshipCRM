@@ -42,8 +42,10 @@
             <condition attribute="statuscode" operator="eq" value="1" />
             <filter type="or">
               <condition attribute="vn_expectedclosedate" operator="olderthan-x-days" value="1" />
+              <condition attribute="vn_expectedclosedate" operator="yesterday" />
               <condition attribute="vn_lastprogresson" operator="olderthan-x-days" value="14" />
               <condition attribute="vn_nextfollowupdate" operator="olderthan-x-days" value="1" />
+              <condition attribute="vn_nextfollowupdate" operator="yesterday" />
             </filter>
           </filter>
         </entity>

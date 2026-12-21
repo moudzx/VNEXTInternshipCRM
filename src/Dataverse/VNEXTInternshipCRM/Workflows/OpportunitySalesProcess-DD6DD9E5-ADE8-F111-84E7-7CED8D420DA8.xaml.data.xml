@@ -34,17 +34,32 @@
     <steplabels id="{0522df7e-e860-43f2-be9f-dd36e2d41b5a}">
       <label languagecode="1033" description="Deal Name" />
     </steplabels>
+    <steplabels id="{89a503d5-b7f1-4e34-b8fa-df05c7a71678}">
+      <label languagecode="1033" description="Need" />
+    </steplabels>
+    <steplabels id="{3f73463c-40b5-4297-bea8-2744d3c9eae2}">
+      <label languagecode="1033" description="Decision Maker" />
+    </steplabels>
+    <steplabels id="{b8b86be3-b43d-486e-8f29-2480790ec4c2}">
+      <label languagecode="1033" description="Primary Contact" />
+    </steplabels>
+    <steplabels id="{6646fb14-bf0d-4e4a-a9d1-662068c4119f}">
+      <label languagecode="1033" description="Next Step" />
+    </steplabels>
     <steplabels id="{e77f5cf0-7b0e-4b88-bcec-f45705a7cfa3}">
       <label languagecode="1033" description="Develop" />
     </steplabels>
-    <steplabels id="{89a503d5-b7f1-4e34-b8fa-df05c7a71678}">
-      <label languagecode="1033" description="Need" />
+    <steplabels id="{5313309e-c290-4061-a096-d07491e6dc4e}">
+      <label languagecode="1033" description="Proposal Summary" />
     </steplabels>
     <steplabels id="{0103458a-9eae-47e4-adee-10df924f11d4}">
       <label languagecode="1033" description="Propose" />
     </steplabels>
-    <steplabels id="{5313309e-c290-4061-a096-d07491e6dc4e}">
-      <label languagecode="1033" description="Proposal Summary" />
+    <steplabels id="{dde83fd2-3368-48b5-9fb6-6474c0c7c104}">
+      <label languagecode="1033" description="Expected Close Date" />
+    </steplabels>
+    <steplabels id="{4f04e1f5-da4f-4bf2-b230-70c6d2b094f4}">
+      <label languagecode="1033" description="Next Step" />
     </steplabels>
     <steplabels id="{2884d336-4b87-4519-9663-6c9f894ed38d}">
       <label languagecode="1033" description="Close" />

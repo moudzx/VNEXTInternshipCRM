@@ -35,13 +35,13 @@
           <filter type="and">
             <condition attribute="ownerid" operator="eq-userid" />
             <condition attribute="statecode" operator="eq" value="0" />
-            <condition attribute="formattedscheduledend" operator="on-or-before" value="2026-11-25" />
+            <condition attribute="scheduledend" operator="olderthan-x-minutes" value="1" />
             <filter type="or">
               <condition attribute="activitytypecode" operator="eq" value="4212" />
               <condition attribute="activitytypecode" operator="eq" value="4210" />
             </filter>
           </filter>
-          <order attribute="formattedscheduledend" descending="false" />
+          <order attribute="scheduledend" descending="false" />
         </entity>
       </fetch>
     </fetchxml>

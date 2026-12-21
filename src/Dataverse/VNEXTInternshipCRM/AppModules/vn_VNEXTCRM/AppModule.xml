@@ -18,6 +18,11 @@
     <AppModuleComponent type="1" schemaName="vn_lead" />
     <AppModuleComponent type="1" schemaName="vn_opportunity" />
     <AppModuleComponent type="1" schemaName="vn_product" />
+    <AppModuleComponent type="60" id="{88eb1960-abe8-f111-84e7-7ced8d420da8}" />
+    <AppModuleComponent type="60" id="{517ad394-ade8-f111-84e7-7ced8d420da8}" />
+    <AppModuleComponent type="60" id="{29de27bc-a257-4f29-99cf-bab4a84e688f}" />
+    <AppModuleComponent type="60" id="{1fed44d1-ae68-4a41-bd2b-f13acac4acfa}" />
+    <AppModuleComponent type="60" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
     <AppModuleComponent type="62" schemaName="vn_VNEXTCRM" />
   </AppModuleComponents>
   <AppModuleRoleMaps>
@@ -30,6 +35,15 @@
   <LocalizedNames>
     <LocalizedName description="VNEXT CRM" languagecode="1033" />
   </LocalizedNames>
+  <appelements>
+    <appelement uniquename="vn_vn_VNEXTCRM_canvasappid_vn_vnextcrmdefaultcommandlibrary_4fc14">
+      <canvasappid>
+        <name>vn_vnextcrmdefaultcommandlibrary_4fc14</name>
+      </canvasappid>
+      <iscustomizable>1</iscustomizable>
+      <name>vn_vn_VNEXTCRM_canvasappid_vn_vnextcrmdefaultcommandlibrary_4fc14</name>
+    </appelement>
+  </appelements>
   <appsettings>
     <appsetting settingdefinitionid.uniquename="AppChannel">
       <iscustomizable>1</iscustomizable>

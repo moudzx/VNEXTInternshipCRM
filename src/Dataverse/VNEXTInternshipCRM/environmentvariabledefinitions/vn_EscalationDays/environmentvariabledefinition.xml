@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="vn_EscalationDays">
+  <defaultvalue>7</defaultvalue>
+  <description default="Days a Pending approval may wait before escalation (M5).">
+    <label description="Days a Pending approval may wait before escalation (M5)." languagecode="1033" />
+  </description>
+  <displayname default="Escalation Days">
+    <label description="Escalation Days" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000001</type>
+</environmentvariabledefinition>

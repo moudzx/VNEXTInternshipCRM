@@ -91,11 +91,13 @@ namespace VNEXTInternshipCRM.Plugins.Common.Constants
         public const int Prospect = 100000000;
     }
 
+    /// <summary>
+    /// Policy limits. Money limits are in the organization base currency (USD); the plug-ins convert
+    /// each record's amount to base with CurrencyService before comparing.
+    /// </summary>
     public static class Policy
     {
-        public const decimal ApprovalAmount = 50000m;      // vn_ApprovalAmount
-        public const decimal ApprovalDiscount = 10m;       // vn_ApprovalDiscount
-        public const decimal MaxDiscount = 30m;            // vn_MaxDiscount
+        // Approval amount, approval discount and max discount are environment variables: see PolicySettings.
         public const decimal MaxQuantity = 10000m;
         public const decimal MaxUnitPrice = 1000000m;
         public const decimal MaxTotal = 1000000000m;
@@ -121,5 +123,12 @@ namespace VNEXTInternshipCRM.Plugins.Common.Constants
     {
         /// <summary>systemuserid of the least-privilege internal writer (SR03).</summary>
         public const string InternalWriterUserId = "vn_InternalWriterUserId";
+
+        /// <summary>SRS policy values (read by PolicySettings).</summary>
+        public const string ApprovalAmount = "vn_ApprovalAmount";
+        public const string ApprovalDiscount = "vn_ApprovalDiscount";
+        public const string MaxDiscount = "vn_MaxDiscount";
+        public const string StaleDays = "vn_StaleDays";
+        public const string EscalationDays = "vn_EscalationDays";
     }
 }

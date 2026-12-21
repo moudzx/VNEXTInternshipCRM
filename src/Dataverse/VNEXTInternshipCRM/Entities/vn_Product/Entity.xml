@@ -830,7 +830,7 @@
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
           <MinValue>0</MinValue>
-          <MaxValue>1000000</MaxValue>
+          <MaxValue>922337203685477</MaxValue>
           <Accuracy>4</Accuracy>
           <AccuracySource>0</AccuracySource>
           <displaynames>

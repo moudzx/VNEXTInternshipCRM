@@ -10,6 +10,32 @@
       <Titles>
         <Title LCID="1033" Title="Area1" />
       </Titles>
+      <Group Id="group_home" IntroducedVersion="7.0.0.0" IsProfile="false">
+        <Titles>
+          <Title LCID="1033" Title="Home" />
+        </Titles>
+        <SubArea Id="subarea_welcome" Icon="$webresource:vn_/icons/home.svg" VectorIcon="$webresource:vn_/icons/home.svg" Url="$webresource:vn_/pages/welcome.html" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
+          <Titles>
+            <Title LCID="1033" Title="Welcome" />
+          </Titles>
+        </SubArea>
+      </Group>
+      <Group Id="group_dashboards" IntroducedVersion="7.0.0.0" IsProfile="false">
+        <Titles>
+          <Title LCID="1033" Title="Dashboards" />
+        </Titles>
+        <SubArea Id="subarea_repworkspace" Icon="$webresource:vn_/icons/rep-workspace.svg" VectorIcon="$webresource:vn_/icons/rep-workspace.svg" Url="/main.aspx?pagetype=dashboard&amp;id=88eb1960-abe8-f111-84e7-7ced8d420da8&amp;type=system" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
+          <Titles>
+            <Title LCID="1033" Title="Rep Workspace" />
+          </Titles>
+        </SubArea>
+        <SubArea Id="subarea_manageroverview" Icon="$webresource:vn_/icons/manager-overview.svg" VectorIcon="$webresource:vn_/icons/manager-overview.svg" Url="/main.aspx?pagetype=dashboard&amp;id=517ad394-ade8-f111-84e7-7ced8d420da8&amp;type=system" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA">
+          <Titles>
+            <Title LCID="1033" Title="Manager Overview" />
+          </Titles>
+          <Privilege Entity="vn_opportunity" Privilege="Assign" />
+        </SubArea>
+      </Group>
       <Group Id="group_269a1159" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
         <Titles>
           <Title LCID="1033" Title="Sales" />

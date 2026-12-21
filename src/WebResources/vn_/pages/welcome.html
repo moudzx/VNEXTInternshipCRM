@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to VNEXT CRM</title>
+<!--
+  VNEXT CRM home page (web resource vn_/pages/welcome.html).
+  Read-only guidance: it shows the signed-in user's own counts through the same system views the app uses,
+  and opens lists/forms through the Xrm client API. It never writes data and grants nothing.
+-->
+<style>
+  :root{
+    --purple:#5B2A86; --purple-dark:#3E1C5E; --lavender:#E9DDF5; --lavender-soft:#F6F1FB;
+    --orange:#F28C28; --ink:#242424; --muted:#605E5C; --line:#E1DFDD; --white:#fff; --ok:#107C10; --warn:#A4262C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#FAF9F8;color:var(--ink);font-family:"Segoe UI","Segoe UI Web (West European)",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",sans-serif;font-size:14px;line-height:1.5}
+  a{color:var(--purple)}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 24px 40px}
+  /* hero */
+  .hero{background:var(--purple);color:var(--white);border-radius:10px;padding:24px 28px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(242,140,40,.18)}
+  .hero h1{margin:0 0 4px;font-size:26px;font-weight:600;letter-spacing:-.2px}
+  .hero p{margin:0;opacity:.9}
+  .badges{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 10px;font-size:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn-primary{background:var(--orange);color:#2B1500}
+  .btn-primary:hover{background:#F59B42}
+  .btn-ghost{background:transparent;color:var(--white);border-color:rgba(255,255,255,.5)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn:focus-visible,.tile:focus-visible,.step-head:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  /* tiles */
+  h2{font-size:18px;font-weight:600;margin:28px 0 12px;color:var(--purple-dark)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .tile{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:8px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .tile:hover{border-color:var(--purple);box-shadow:0 2px 8px rgba(91,42,134,.12)}
+  .tile .num{font-size:30px;font-weight:600;color:var(--purple);line-height:1.1}
+  .tile .lbl{font-weight:600}
+  .tile .hint{color:var(--muted);font-size:12px}
+  .tile.alert{border-left-color:var(--orange)}
+  .tile.alert .num{color:#B35900}
+  /* tutorial */
+  .grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none}
+  .flow li{background:var(--lavender);color:var(--purple-dark);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600}
+  .flow li.end{background:#DFF6DD;color:var(--ok)}
+  .steps{list-style:none;margin:0;padding:0}
+  .step{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--white)}
+  .step-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .step-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+  .step-title{font-weight:600;flex:1}
+  .step-tag{font-size:12px;color:var(--muted)}
+  .chev{transition:transform .15s;color:var(--muted)}
+  .step[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .step-body{display:none;padding:0 16px 14px 54px;color:#323130}
+  .step[aria-expanded="true"] .step-body{display:block}
+  .step-body ul{margin:6px 0;padding-left:18px}
+  .step-body li{margin:3px 0}
+  kbd,.cmd{background:var(--lavender-soft);border:1px solid #D8C8EA;border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;color:var(--purple-dark);white-space:nowrap}
+  .note{background:#FFF4E5;border-left:3px solid var(--orange);padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0;font-size:13px}
+  .tips{list-style:none;margin:0;padding:0}
+  .tips li{padding:10px 0;border-bottom:1px solid var(--line)}
+  .tips li:last-child{border-bottom:0}
+  .tips b{color:var(--purple-dark)}
+  table.err{width:100%;border-collapse:collapse;font-size:13px}
+  table.err td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.err td:first-child{font-weight:600;color:var(--purple-dark);white-space:nowrap;width:70px}
+  .mgr{display:none}
+  .show-mgr .mgr{display:block}
+  .foot{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
+  .skeleton{color:#C8C6C4}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero" aria-labelledby="hello">
+    <div>
+      <h1 id="hello">Welcome to VNEXT CRM</h1>
+      <p id="today">Your sales workspace: leads, deals, activities and approvals in one place.</p>
+      <div class="badges" id="roles"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" data-open="newlead" type="button">+ New Lead</button>
+      <button class="btn btn-ghost" data-open="repdash" type="button">Rep Workspace</button>
+      <button class="btn btn-ghost mgr-inline" data-open="mgrdash" type="button" hidden>Manager Overview</button>
+    </div>
+  </section>
+
+  <h2>Your work today</h2>
+  <div class="tiles" id="tiles">
+    <button class="tile" type="button" data-open="leadsdue"><div class="num skeleton" data-count="leadsdue">–</div><div class="lbl">Leads due</div><div class="hint">Next follow-up today or earlier</div></button>
+    <button class="tile" type="button" data-open="actstoday"><div class="num skeleton" data-count="actstoday">–</div><div class="lbl">Activities due today</div><div class="hint">Your open tasks and calls · opens Rep Workspace</div></button>
+    <button class="tile alert" type="button" data-open="actsoverdue"><div class="num skeleton" data-count="actsoverdue">–</div><div class="lbl">Overdue activities</div><div class="hint">Past their due time · opens Rep Workspace</div></button>
+    <button class="tile" type="button" data-open="myopps"><div class="num skeleton" data-count="myopps">–</div><div class="lbl">My open deals</div><div class="hint">Sorted by expected close</div></button>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2>How a sale moves through the app</h2>
+      <ul class="flow" aria-label="Stages">
+        <li>Lead</li><li>Qualify</li><li>Develop</li><li>Propose</li><li>Close</li><li class="end">Won / Lost</li>
+      </ul>
+      <ol class="steps" id="steps">
+        <li class="step" aria-expanded="true">
+          <button class="step-head" type="button"><span class="step-no">1</span><span class="step-title">Capture and follow up a Lead</span><span class="step-tag">Sales → Leads</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li>Click <span class="cmd">+ New Lead</span> and fill in the topic, source, contact details and a <b>Next Follow-up</b> date.</li>
+              <li>After each call or email, update the <b>Status Reason</b> and move the next follow-up forward. Log the call with the <b>Timeline</b> (<span class="cmd">+</span> → Phone Call or Task).</li>
+              <li>Leads due today or earlier appear in <b>My Leads Due</b> and on your Rep Workspace.</li>
+              <li>Not a fit? Disqualify it with a reason instead of deleting it, so the history is kept.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="step">
+          <button class="step-head" type="button"><span class="step-no">2</span><span class="step-title">Qualify the Lead into a deal</span><span class="step-tag">Lead form → Qualify</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li>Open the lead and click <span class="cmd">Qualify</span>. Choose an existing Account and Contact, or let the app create them.</li>
+              <li>The server creates exactly <b>one</b> Opportunity linked back to the lead, and starts it in <b>Qualify (10%)</b>. Clicking twice can't create a second deal.</li>
+              <li>Deals are only created this way: there is no New Opportunity button.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="step">
+          <button class="step-head" type="button"><span class="step-no">3</span><span class="step-title">Qualify stage: understand the customer</span><span class="step-tag">Moves to Develop 30%</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li>In the stage bar, fill in <b>Need</b>, <b>Decision Maker</b>, <b>Primary Contact</b> and <b>Next Step</b>, then save.</li>
+              <li>Click <span class="cmd">Advance Stage</span>. If something is missing, the message tells you which field.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="step">
+          <button class="step-head" type="button"><span class="step-no">4</span><span class="step-title">Develop stage: build the priced scope</span><span class="step-tag">Moves to Propose 60%</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li>Click <span class="cmd">Add Line</span>, pick a Product, a quantity and an optional discount (<span data-policy="maxdiscount">up to the maximum discount</span>).</li>
+              <li>The server copies the product's SKU, name and price at that moment and recalculates the deal <b>Total</b>. To change a line, remove it and add a new one.</li>
+              <li>Write the <b>Proposal Summary</b>, then <span class="cmd">Advance Stage</span>. Propose needs at least one line and a positive total.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="step">
+          <button class="step-head" type="button"><span class="step-no">5</span><span class="step-title">Propose stage: agree the close</span><span class="step-tag">Moves to Close 90%</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li>Set the <b>Expected Close Date</b> and a <b>Next Step</b> about the customer's decision, then <span class="cmd">Advance Stage</span>.</li>
+              <li id="approvalRule">Large or heavily discounted deals need a Manager's approval before they can be Won.</li>
+            </ul>
+            <div class="note">Approval requests (Submit / Cancel) arrive in milestone M5. Until then those buttons are shown disabled.</div>
+          </div>
+        </li>
+        <li class="step">
+          <button class="step-head" type="button"><span class="step-no">6</span><span class="step-title">Close: record Won or Lost</span><span class="step-tag">Deal becomes read-only</span><span class="chev">›</span></button>
+          <div class="step-body">
+            <ul>
+              <li><span class="cmd">Mark Won</span> from the Close stage, with closing comments and the actual close date. The closed amount freezes at the current Total.</li>
+              <li><span class="cmd">Mark Lost</span> from any open stage, with a loss reason.</li>
+              <li>A closed deal can still get new tasks and calls in its Timeline.</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <aside>
+      <h2>Good to know</h2>
+      <div class="card">
+        <ul class="tips">
+          <li><b>Deal Health panel.</b> At the top of each deal: green means fine; it warns when the deal is overdue, stale or past its follow-up date.</li>
+          <li><b>Do Not Contact.</b> An orange banner on a Contact means no customer-facing messages to that person.</li>
+          <li><b>Currency.</b> Amounts are kept in the deal's currency. Limits use US dollars (the base currency); LBP is converted at the current rate.</li>
+          <li><b>Who sees what.</b> You see the records your role allows. An empty list means "nothing you can see", not "nothing exists".</li>
+        </ul>
+      </div>
+      <h2>If you see an error</h2>
+      <div class="card">
+        <table class="err" aria-label="Common error codes">
+          <tr><td>CRM021</td><td>Someone changed the record meanwhile. <b>Refresh</b> and try again.</td></tr>
+          <tr><td>CRM012</td><td>The deal needs a current Manager approval before it can be Won.</td></tr>
+          <tr><td>CRM013</td><td>Your role isn't allowed to do this. Ask your manager.</td></tr>
+          <tr><td>CRM008</td><td>A value is outside the rules (for example discount or quantity). The message says which.</td></tr>
+          <tr><td>CRM017</td><td>The record is in use (for example a Product on deal lines). Deactivate instead of deleting.</td></tr>
+        </table>
+      </div>
+
+      <section class="mgr" aria-labelledby="mgrh">
+        <h2 id="mgrh">For managers</h2>
+        <div class="card">
+          <ul class="tips">
+            <li><b>Manager Overview</b> shows your team's pipeline, at-risk deals, pending approvals and this quarter's closed deals.</li>
+            <li><b>Team At-risk Deals</b> lists deals past their expected close, past their follow-up, or <span data-policy="stale">without progress for a while</span>.</li>
+            <li><b>Approvals</b> come to you from your team members' deals (from M5). You only see your own business unit.</li>
+          </ul>
+          <p style="margin:10px 0 0"><button class="btn btn-primary" data-open="mgrdash" type="button">Open Manager Overview</button></p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <p class="foot">VNEXT CRM · Internship 2026 · This page only shows information; it never changes your records.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VIEWS = {
+    leadsdue:   { set: "vn_leads",          entity: "vn_lead",         view: "4607d7cd-67e8-f111-84e7-7ced8d420da8" },
+    actstoday:  { set: "activitypointers",  entity: "activitypointer", view: "c1876134-a4e8-f111-84e7-7ced8d420da8" },
+    actsoverdue:{ set: "activitypointers",  entity: "activitypointer", view: "ffb665b1-a4e8-f111-84e7-7ced8d420da8" },
+    myopps:     { set: "vn_opportunities",  entity: "vn_opportunity",  view: "fe4201c9-68e8-f111-84e7-7ced8d420da8" }
+  };
+  var DASHBOARDS = { repdash: "88eb1960-abe8-f111-84e7-7ced8d420da8", mgrdash: "517ad394-ade8-f111-84e7-7ced8d420da8" };
+  var MANAGER_ROLES = ["Sales Manager", "Sales Administrator", "System Administrator"];
+
+  function xrm() {
+    try { if (window.parent && window.parent.Xrm) return window.parent.Xrm; } catch (e) { /* cross-frame */ }
+    return window.Xrm || null;
+  }
+  function clientUrl() {
+    var X = xrm();
+    try { return X.Utility.getGlobalContext().getClientUrl(); } catch (e) { return window.location.origin; }
+  }
+
+  function open(key) {
+    var X = xrm();
+    if (!X) return;
+    if (key === "newlead") { X.Navigation.openForm({ entityName: "vn_lead" }); return; }
+    if (DASHBOARDS[key]) { X.Navigation.navigateTo({ pageType: "dashboard", dashboardId: DASHBOARDS[key] }); return; }
+    // Activity views live on Rep Workspace (the Activities list has its own view picker).
+    if (key === "actstoday" || key === "actsoverdue") { X.Navigation.navigateTo({ pageType: "dashboard", dashboardId: DASHBOARDS.repdash }); return; }
+    var v = VIEWS[key];
+    if (v) X.Navigation.navigateTo({ pageType: "entitylist", entityName: v.entity, viewId: v.view, viewType: "savedquery" });
+  }
+
+  function getJson(path) {
+    return fetch(clientUrl() + "/api/data/v9.2/" + path, {
+      credentials: "same-origin",
+      headers: { "Accept": "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0" }
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function loadCounts() {
+    Object.keys(VIEWS).forEach(function (key) {
+      var el = document.querySelector('[data-count="' + key + '"]');
+      getJson(VIEWS[key].set + "?savedQuery=" + VIEWS[key].view)
+        .then(function (j) { el.textContent = (j.value || []).length; el.classList.remove("skeleton"); })
+        .catch(function () { el.textContent = "–"; el.title = "Couldn't load this count"; });
+    });
+  }
+
+  function loadPolicy() {
+    var names = ["vn_ApprovalAmount", "vn_ApprovalDiscount", "vn_MaxDiscount", "vn_StaleDays"];
+    var filter = names.map(function (n) { return "schemaname eq '" + n + "'"; }).join(" or ");
+    getJson("environmentvariabledefinitions?$select=schemaname,defaultvalue&$expand=environmentvariabledefinition_environmentvariablevalue($select=value)&$filter=" + encodeURIComponent(filter))
+      .then(function (j) {
+        var p = {};
+        (j.value || []).forEach(function (d) {
+          var cur = d.environmentvariabledefinition_environmentvariablevalue;
+          p[d.schemaname] = (cur && cur.length && cur[0].value) || d.defaultvalue;
+        });
+        var fmt = function (n) { return Number(n).toLocaleString("en-US"); };
+        if (p.vn_MaxDiscount) document.querySelector('[data-policy="maxdiscount"]').textContent = "up to " + p.vn_MaxDiscount + "%";
+        if (p.vn_StaleDays) document.querySelector('[data-policy="stale"]').textContent = "without progress for " + p.vn_StaleDays + " days";
+        if (p.vn_ApprovalAmount && p.vn_ApprovalDiscount) {
+          document.getElementById("approvalRule").innerHTML =
+            "Deals worth <b>$" + fmt(p.vn_ApprovalAmount) + " or more</b> (converted to USD), or with any line discount above <b>" +
+            p.vn_ApprovalDiscount + "%</b>, need a Manager's approval before they can be Won.";
+        }
+      })
+      .catch(function () { /* keep the generic wording */ });
+  }
+
+  function loadUser() {
+    var X = xrm();
+    if (!X) return;
+    var us;
+    try { us = X.Utility.getGlobalContext().userSettings; } catch (e) { return; }
+    var first = (us.userName || "").split(" ")[0];
+    if (first) document.getElementById("hello").textContent = "Welcome, " + first;
+    var d = new Date();
+    document.getElementById("today").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+      " · here's what needs your attention.";
+    var names = [];
+    try { us.roles.forEach(function (r) { names.push(r.name); }); } catch (e) { /* older clients */ }
+    var shown = names.filter(function (n) { return /^Sales /.test(n) || n === "System Administrator"; });
+    var box = document.getElementById("roles");
+    shown.forEach(function (n) { var s = document.createElement("span"); s.className = "badge"; s.textContent = n; box.appendChild(s); });
+    var isManager = names.some(function (n) { return MANAGER_ROLES.indexOf(n) !== -1; });
+    if (isManager) {
+      document.body.classList.add("show-mgr");
+      document.querySelectorAll(".mgr-inline").forEach(function (b) { b.hidden = false; });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-open]");
+    if (t) { open(t.getAttribute("data-open")); return; }
+    var h = e.target.closest(".step-head");
+    if (h) { var s = h.parentNode; s.setAttribute("aria-expanded", s.getAttribute("aria-expanded") === "true" ? "false" : "true"); }
+  });
+
+  loadUser();
+  loadCounts();
+  loadPolicy();
+})();
+</script>
+</body>
+</html>

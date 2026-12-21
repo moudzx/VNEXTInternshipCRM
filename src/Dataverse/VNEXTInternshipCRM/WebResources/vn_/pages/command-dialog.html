@@ -165,7 +165,7 @@
     won: {
       label: "Mark Won",
       render: function () {
-        form.appendChild(el('<div class="summary">Closed amount: <b>' + money(ctx.total) + "</b><br>The Opportunity is closed as Won at 100% probability. Deals of 50,000 or more, or with a discount above 10%, need an approved Manager approval.</div>"));
+        form.appendChild(el('<div class="summary">Closed amount: <b>' + money(ctx.total) + "</b><br>The Opportunity is closed as Won at 100% probability. Deals worth 50,000 USD or more (converted from the deal’s currency), or with a discount above 10%, need an approved Manager approval.</div>"));
         form.appendChild(el('<div class="field"><label for="closeDate">Actual close date<span class="req">*</span></label><input id="closeDate" type="date" value="' + todayIso() + '"></div>'));
         form.appendChild(el('<div class="field"><label for="comments">Closing comments<span class="req">*</span></label><textarea id="comments" maxlength="2000" placeholder="What won the deal?"></textarea></div>'));
       },

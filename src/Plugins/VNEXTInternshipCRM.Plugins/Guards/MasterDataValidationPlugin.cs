@@ -5,6 +5,7 @@ using Microsoft.Xrm.Sdk.Query;
 using VNEXTInternshipCRM.Plugins.Common.Constants;
 using VNEXTInternshipCRM.Plugins.Common.Context;
 using VNEXTInternshipCRM.Plugins.Common.Exceptions;
+using VNEXTInternshipCRM.Plugins.Common.Services;
 using VNEXTInternshipCRM.Plugins.Common.Validation;
 using VNEXTInternshipCRM.Plugins.Infrastructure;
 
@@ -96,7 +97,16 @@ namespace VNEXTInternshipCRM.Plugins.Guards
         // ------------------------------------------------------------------ Account
         private static void GuardAccount(PluginExecutionContext context, GuardRequest request)
         {
-            if (request.IsDelete || request.IsAssign) return;
+            // §4.7 Account → Contact: Restrict unsafe delete. The native contact_customer_accounts relationship's
+            // delete cascade is locked by the platform, so it is enforced here (registered at PreValidation, which
+            // runs before the platform cascades the delete to the Contacts).
+            if (request.IsDelete)
+            {
+                if (HasContacts(context.SystemReader, request.Id))
+                    throw CrmPluginException.Create("CRM017", "This Account has Contacts and cannot be deleted. Deactivate it instead.");
+                return;
+            }
+            if (request.IsAssign) return;
 
             if (request.NewOption("statecode") == 1 && IsUsedByOpenOpportunity(context.SystemReader, "vn_account", request.Id))
                 throw CrmPluginException.Create("CRM017", "This Account is used by an open Opportunity and cannot be deactivated.");
@@ -149,8 +159,16 @@ namespace VNEXTInternshipCRM.Plugins.Guards
             if (request.Has("vn_unitprice") || request.IsCreate)
             {
                 decimal? price = request.Changes.GetAttributeValue<Money>("vn_unitprice")?.Value;
-                if (!price.HasValue || price.Value <= 0m || price.Value > Policy.MaxUnitPrice || decimal.Round(price.Value, 4) != price.Value)
-                    throw CrmPluginException.Create("CRM008", "Unit Price must be greater than 0 and at most 1,000,000, with up to 4 decimal places.");
+                if (!price.HasValue || price.Value <= 0m || decimal.Round(price.Value, 4) != price.Value)
+                    throw CrmPluginException.Create("CRM008", "Unit Price must be greater than 0, with up to 4 decimal places.");
+
+                // The cap is in the base currency (USD): convert the product's price before comparing.
+                EntityReference currency = request.Has("transactioncurrencyid")
+                    ? request.Changes.GetAttributeValue<EntityReference>("transactioncurrencyid")
+                    : (request.IsUpdate ? request.LoadCurrent(context.SystemReader, "transactioncurrencyid")?.GetAttributeValue<EntityReference>("transactioncurrencyid") : null);
+                decimal basePrice = CurrencyService.ToBase(price.Value, CurrencyService.GetRate(context.SystemReader, currency));
+                if (basePrice > Policy.MaxUnitPrice)
+                    throw CrmPluginException.Create("CRM008", "Unit Price must be at most 1,000,000 USD (base currency) or the equivalent in the Product's currency.");
             }
 
             if ((request.IsCreate || request.Has("vn_description")) && GuardRequest.IsBlank(request.Changes, "vn_description"))
@@ -162,6 +180,13 @@ namespace VNEXTInternshipCRM.Plugins.Guards
             var query = new QueryExpression("vn_opportunity") { ColumnSet = new ColumnSet(false), TopCount = 1 };
             query.Criteria.AddCondition(lookup, ConditionOperator.Equal, id);
             query.Criteria.AddCondition("statecode", ConditionOperator.Equal, OpportunityStatus.StateOpen);
+            return reader.RetrieveMultiple(query).Entities.Count > 0;
+        }
+
+        private static bool HasContacts(IOrganizationService reader, Guid accountId)
+        {
+            var query = new QueryExpression("contact") { ColumnSet = new ColumnSet(false), TopCount = 1 };
+            query.Criteria.AddCondition("parentcustomerid", ConditionOperator.Equal, accountId);
             return reader.RetrieveMultiple(query).Entities.Count > 0;
         }
 

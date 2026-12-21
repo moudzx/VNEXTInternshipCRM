@@ -65,6 +65,14 @@ The Opportunity Sales Process (BPF) privileges stay read-only for all three role
 
 Limitation 2 below is now resolved. Limitation 3 is resolved for the BPF.
 
+## Updates (21–22 December 2026)
+
+| Change | Detail |
+|---|---|
+| Internal writer role | New role **VNEXT Internal Writer** for the application user "VNEXT CRM Internal Writer" (see [architecture.md § 4.2](architecture.md#42-which-identity-does-what)). Includes Append To on Process, which BPF writes need. |
+| Manager Overview | Only managers and admins see it: the navigation item requires Assign on Opportunity (reps don't have it), and the dashboard is limited to Sales Manager, Sales Administrator and System Administrator. Data access is unchanged; lists always apply record security. |
+| Account / Contact | Ownership no longer cascades from Account to its Contacts. |
+
 ## Known Limitations
 
 1. Task and Phone Call tables were not available in the security-role editor. Activity Pointer privileges were configured instead. Task/Phone Call-specific privileges remain unverified.

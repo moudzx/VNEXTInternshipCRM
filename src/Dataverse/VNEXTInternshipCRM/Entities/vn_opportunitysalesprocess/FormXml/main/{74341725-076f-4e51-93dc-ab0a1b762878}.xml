@@ -27,6 +27,38 @@
                         <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_name" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_name" disabled="false" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" />
                       </cell>
                     </row>
+                    <row>
+                      <cell id="{89a503d5-b7f1-4e34-b8fa-df05c7a71678}" showlabel="true" visible="true" labelid="{55f5cd64-e6f0-42e4-9c54-a95acb0ff3a8}">
+                        <labels>
+                          <label description="Need" languagecode="1033" />
+                        </labels>
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_need" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_need" disabled="false" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{3f73463c-40b5-4297-bea8-2744d3c9eae2}" showlabel="true" visible="true" labelid="{22c559fa-9bca-4b2a-bc92-834831905c4c}">
+                        <labels>
+                          <label description="Decision Maker" languagecode="1033" />
+                        </labels>
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_decisionmaker" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_decisionmaker" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b8b86be3-b43d-486e-8f29-2480790ec4c2}" showlabel="true" visible="true" labelid="{bc4277d4-a701-42fa-bd61-920d5f5be4a8}">
+                        <labels>
+                          <label description="Primary Contact" languagecode="1033" />
+                        </labels>
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_primarycontact" classid="{270bd3db-d9af-4782-9025-509e298dec0a}" datafieldname="vn_primarycontact" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6646fb14-bf0d-4e4a-a9d1-662068c4119f}" showlabel="true" visible="true" labelid="{80aae799-515e-40e6-8b09-d8f5e470e4d0}">
+                        <labels>
+                          <label description="Next Step" languagecode="1033" />
+                        </labels>
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_nextstep" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_nextstep" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" disabled="false" />
+                      </cell>
+                    </row>
                   </rows>
                 </section>
               </sections>
@@ -46,11 +78,11 @@
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{89a503d5-b7f1-4e34-b8fa-df05c7a71678}" showlabel="true" visible="true" labelid="{55f5cd64-e6f0-42e4-9c54-a95acb0ff3a8}">
+                      <cell id="{5313309e-c290-4061-a096-d07491e6dc4e}" showlabel="true" visible="true" labelid="{35017e63-2e5c-480e-9759-e07af5664a98}">
                         <labels>
-                          <label description="Need" languagecode="1033" />
+                          <label description="Proposal Summary" languagecode="1033" />
                         </labels>
-                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_need" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_need" disabled="false" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" />
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_proposalsummary" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_proposalsummary" disabled="false" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" />
                       </cell>
                     </row>
                   </rows>
@@ -72,11 +104,19 @@
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{5313309e-c290-4061-a096-d07491e6dc4e}" showlabel="true" visible="true" labelid="{35017e63-2e5c-480e-9759-e07af5664a98}">
+                      <cell id="{dde83fd2-3368-48b5-9fb6-6474c0c7c104}" showlabel="true" visible="true" labelid="{8ab6eef7-9535-4977-97cb-ce4c642ed3bf}">
                         <labels>
-                          <label description="Proposal Summary" languagecode="1033" />
+                          <label description="Expected Close Date" languagecode="1033" />
                         </labels>
-                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_proposalsummary" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_proposalsummary" disabled="false" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" />
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_expectedclosedate" classid="{5b773807-9fb2-42db-97c3-7a91eff8adff}" datafieldname="vn_expectedclosedate" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4f04e1f5-da4f-4bf2-b230-70c6d2b094f4}" showlabel="true" visible="true" labelid="{7087b3b3-7980-4b93-9ad6-597c55ed779e}">
+                        <labels>
+                          <label description="Next Step" languagecode="1033" />
+                        </labels>
+                        <control id="bpf_vn_opportunity_vn_opportunitysalesprocess:vn_nextstep" classid="{4273edbd-ac1d-40d3-9fb2-095c621b552d}" datafieldname="vn_nextstep" relationship="bpf_vn_opportunity_vn_opportunitysalesprocess" isrequired="false" disabled="false" />
                       </cell>
                     </row>
                   </rows>

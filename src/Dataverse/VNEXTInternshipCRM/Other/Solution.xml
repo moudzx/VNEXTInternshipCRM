@@ -93,26 +93,31 @@
       <RootComponent type="1" schemaName="vn_opportunitysalesprocess" behavior="0" />
       <RootComponent type="1" schemaName="vn_product" behavior="0" />
       <RootComponent type="20" id="{31686ed5-b1e8-f111-84e7-7ced8d420da8}" behavior="0" />
+      <RootComponent type="20" id="{adf0b5b9-87fd-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="20" id="{ed5a44d5-b2e8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="20" id="{fe0b6fee-d8e3-f111-84e8-7ced8d420da8}" behavior="0" />
       <RootComponent type="29" id="{dd6dd9e5-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
+      <RootComponent type="300" schemaName="vn_vnextcrmdefaultcommandlibrary_4fc14" behavior="0" />
       <RootComponent type="60" id="{517ad394-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="60" id="{88eb1960-abe8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="61" schemaName="cc_VNEXT.DealHealthPanel/bundle.js" behavior="0" />
-      <RootComponent type="61" schemaName="vn_/backup/form-layouts-2026-12-17.xml" behavior="0" />
-      <RootComponent type="61" schemaName="vn_/backup/form-layouts-2026-12-17-b.xml" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/accounts.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/app-logo.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/approval-requests.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/contacts.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/header-logo.png" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/icons/home.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/leads.svg" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/icons/manager-overview.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/opportunities.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/phone-calls.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/products.svg" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/icons/rep-workspace.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/tasks.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/pages/command-dialog.html" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/pages/welcome.html" behavior="0" />
       <RootComponent type="61" schemaName="vn_/scripts/commands.js" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/scripts/contact-form.js" behavior="0" />
       <RootComponent type="62" schemaName="vn_VNEXTCRM" behavior="0" />
       <RootComponent type="80" schemaName="vn_VNEXTCRM" behavior="0" />
       <RootComponent type="9" schemaName="vn_accountaccounttype" behavior="0" />
@@ -162,6 +167,7 @@
       <RootComponent type="92" id="{502ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{532ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{562ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{62294fea-84fd-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{e34e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{e64e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{e94e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
@@ -317,6 +323,12 @@
           <package appName="msdynce_AppCommon" version="9.0.26112.10001">msdynce_AppCommonAnchor (9.0.26112.10001)</package>
         </Required>
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="60" displayName="account contact card" parentDisplayName="Contact" solution="msdynce_AppCommon (9.0.4.0066)" id="{29de27bc-a257-4f29-99cf-bab4a84e688f}">
+          <package appName="msdynce_AppCommon" version="9.0.26112.10001">msdynce_AppCommonAnchor (9.0.26112.10001)</package>
+        </Required>
+        <Dependent type="80" schemaName="vn_VNEXTCRM" displayName="VNEXT CRM" />
       </MissingDependency>
       <MissingDependency>
         <Required type="60" displayName="Account" parentDisplayName="Account" solution="msdynce_AppCommon (9.0.4.0066)" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}">

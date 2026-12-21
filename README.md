@@ -4,12 +4,13 @@ A sales CRM built on Microsoft Power Platform for the **VNEXT Internship 2026**.
 
 | | |
 |---|---|
-| Environment | `orgf853e839.crm4.dynamics.com` (development) |
+| Environment | `moss.crm4.dynamics.com` (development, Managed Environment) |
 | Solution | `VNEXTInternshipCRM` (unmanaged), publisher prefix `vn` |
 | App | **VNEXT CRM** (model-driven) |
 | Server logic | `VNEXTInternshipCRM.Plugins` (C#, .NET Framework 4.8) |
 | Code component | `VNEXT.DealHealthPanel` (PCF, React + Fluent UI v9) |
-| Milestone | M3 complete. M4 Part 1 (Deal Health PCF) done; Part 2 (Sales Rep Workbench code app) next. M5 planned. |
+| Base currency | US Dollar (LBP converted at 89,500 per USD); policy limits are in USD |
+| Milestone | M3 complete. M4 Part 1 (Deal Health PCF) and the UX/policy updates done; Part 2 (Sales Rep Workbench code app) next. M5–M8 planned. |
 
 ## How it fits together
 
@@ -30,7 +31,7 @@ flowchart LR
 - **Deal Health Panel** is a read-only PCF on the Opportunity form. It explains whether an open deal is Healthy, At Risk (with every reason), Closed or missing data (BR30). It never writes data.
 - **Security roles** decide who can see what (Rep: own records, Manager: own business unit, Admin: everything). The plug-ins check the same rules again, so they can't be bypassed with an API call.
 
-Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md](docs/m3-server-logic.md) and [docs/m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md).
+Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md](docs/m3-server-logic.md), [docs/m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md) and [docs/m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md).
 
 ## What's implemented
 
@@ -38,11 +39,12 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md]
 |---|---|
 | Data model (M1) | Lead, Account, Contact, Product, Opportunity, Opportunity Line, Approval Request, Task / Phone Call; choices, keys, money and date behaviors |
 | Security (M2) | Sales Representative, Sales Manager and Sales Administrator roles; business units Sales A / Sales B |
-| App and UX | VNEXT CRM app, site map icons, header logo and theme, forms, views ("Closed Deals This Quarter", etc.) |
-| Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03, internal writer for BPF records |
+| App and UX | VNEXT CRM app with a Welcome home page and tutorial, Rep Workspace and Manager Overview dashboards (manager-only), site map icons, header logo and theme, forms, the 13 SRS views, Do Not Contact banner on Contact |
+| Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03 (50 steps), least-privilege internal writer for BPF and approval records |
+| Policy | Environment variables `vn_ApprovalAmount`, `vn_ApprovalDiscount`, `vn_MaxDiscount`, `vn_StaleDays`, `vn_EscalationDays`; every money limit is compared in the base currency (USD) |
 | Command buttons (M3) | Qualify, Advance Stage, Mark Won, Mark Lost, Add Line, Remove Line, with input dialogs (`src/WebResources/`) |
 | Deal Health PCF (M4) | `VNEXT.DealHealthPanel` at the top of the Opportunity form: Healthy / At Risk / Closed / Data unavailable, with reasons and source dates (`src/PCF/`) |
-| Planned | Sales Rep Workbench hosted code app (M4 Part 2), deal approval `vn_ManageDealApproval` (EXT13, M5), Power Automate, Copilot Studio, Power BI |
+| Planned | Sales Rep Workbench hosted code app (M4 Part 2); deal approval `vn_ManageDealApproval` (EXT13) with Submit/Cancel commands and flows (M5); Copilot Studio (M6); Power BI (M7); release (M8) |
 
 ## Repository layout
 
@@ -51,7 +53,7 @@ VNEXTInternshipCRM/
 ├── docs/                    Project documentation (start here)
 ├── src/
 │   ├── Dataverse/           Unpacked solution (export + unpack)
-│   ├── WebResources/vn_/    Command script and dialog page
+│   ├── WebResources/vn_/    Command script, dialog page, Contact form script, Welcome page
 │   ├── PCF/
 │   │   └── DealHealthPanel/     Deal Health code component (React, Fluent UI v9)
 │   └── Plugins/
@@ -68,7 +70,7 @@ VNEXTInternshipCRM/
 
 ```powershell
 dotnet build src/Plugins/VNEXTInternshipCRM.Plugins -c Release
-pac auth create --environment https://orgf853e839.crm4.dynamics.com
+pac auth create --environment https://moss.crm4.dynamics.com
 # Update the existing assembly in place (keep AssemblyVersion 1.0.0.0):
 #   Plug-in Registration Tool → Update → bin/Release/net48/VNEXTInternshipCRM.Plugins.dll
 # Deal Health PCF (raise the manifest version first):
@@ -88,6 +90,7 @@ The full procedure, the step registrations and the deployment log are in [docs/d
 | [m2-security-configuration.md](docs/m2-security-configuration.md) | Roles, business units, test users (M2) |
 | [m3-server-logic.md](docs/m3-server-logic.md) | Custom APIs, guards, error codes, registrations, test results (M3) |
 | [m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md) | Deal Health PCF: rules, inputs, accessibility, build and deploy, problems solved (M4) |
+| [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md) | Base currency USD, policy environment variables, BPF stages, views and dashboards, Welcome page, relationships, audit, internal writer (21–22 Dec) |
 | [deployment-guide.md](docs/deployment-guide.md) | Build, deploy, post-deploy checks, deployment log |
 | [environment-readiness.md](docs/environment-readiness.md) | Tooling and environment set-up |
 | [synthetic-data-policy.md](docs/synthetic-data-policy.md) | Rules for test data |
@@ -96,11 +99,12 @@ The full procedure, the step registrations and the deployment log are in [docs/d
 
 - Never commit credentials, tokens or connection strings. The strong-name key (`.snk`) only signs the assembly; it is not a secret for Dataverse access.
 - Use synthetic data only (see the policy). Test records are prefixed `TEST`.
-- Plug-ins run as the calling user. Elevated access is limited to read-only configuration checks and to a dedicated **internal writer** user for BPF records. See [architecture.md § Security](docs/architecture.md#security-model).
-- Before production, replace the development value of `vn_InternalWriterUserId` with a dedicated least-privilege application user.
+- Plug-ins run as the calling user. Elevated access is limited to read-only configuration checks and to the **internal writer**, a least-privilege application user (role "VNEXT Internal Writer") used only for BPF and approval records. See [architecture.md § Security](docs/architecture.md#4-security-model).
 
 ## Status
 
 M3 server logic is deployed and tested in the development environment (December 2026). The test matrix and the known gaps are in [m3-server-logic.md](docs/m3-server-logic.md#test-results).
 
-M4 Part 1, the Deal Health PCF, is deployed on the Opportunity form and checked on open and closed deals (20 December 2026). The Rep A / Rep B journeys and the Sales Rep Workbench (Part 2) are next.
+M4 Part 1, the Deal Health PCF, is deployed on the Opportunity form and checked on open and closed deals (20 December 2026).
+
+On 21–22 December the base currency moved to USD, the policy values became environment variables, and the BPF, views, dashboards, navigation, relationships, audit and internal writer were aligned with the SRS; see [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md). The environment URL is now `moss.crm4.dynamics.com`. The Rep A / Rep B journeys and the Sales Rep Workbench (Part 2) are next.

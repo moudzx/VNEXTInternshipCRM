@@ -193,6 +193,16 @@
           </row>
         </rows>
       </header>
+      <events>
+        <event name="onload" application="true" active="true">
+          <Handlers solutionaction="Added">
+            <Handler functionName="VNEXT.ContactForm.onLoad" libraryName="vn_/scripts/contact-form.js" handlerUniqueId="{3b2eaf86-7bc3-4b9c-ad12-bbc8e32efc5a}" enabled="true" parameters="" passExecutionContext="true" ordinalvalue="0" />
+          </Handlers>
+        </event>
+      </events>
+      <formLibraries solutionaction="Added">
+        <Library name="vn_/scripts/contact-form.js" libraryUniqueId="{380f4797-e160-4d3e-9066-83146b70651c}" />
+      </formLibraries>
     </form>
     <LocalizedNames>
       <LocalizedName description="Contact" languagecode="1033" />

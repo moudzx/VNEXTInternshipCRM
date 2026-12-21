@@ -5,6 +5,7 @@
   <EntityRelationship Name="business_unit_vn_lead" />
   <EntityRelationship Name="business_unit_vn_opportunity" />
   <EntityRelationship Name="business_unit_vn_opportunityline" />
+  <EntityRelationship Name="contact_customer_accounts" />
   <EntityRelationship Name="lk_vn_approvalrequest_createdby" />
   <EntityRelationship Name="lk_vn_approvalrequest_modifiedby" />
   <EntityRelationship Name="lk_vn_lead_createdby" />

@@ -24,6 +24,7 @@
     <fetchxml>
       <fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true">
         <entity name="activitypointer">
+          <order attribute="scheduledend" descending="false" />
           <attribute name="subject" />
           <attribute name="activityid" />
           <attribute name="activitytypecode" />

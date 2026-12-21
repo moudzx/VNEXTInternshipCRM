@@ -9,18 +9,18 @@
 | Region | Europe |
 | State | Ready |
 | Dataverse | Available |
-| Base Currency | Lebanese Pound |
-| Managed Environment | No |
+| Base Currency | US Dollar (converted from Lebanese Pound on 21 Dec 2026) |
+| Managed Environment | Yes (enabled 21 Dec 2026) |
 | Expiry | Not displayed |
-| Environment URL | https://orgf853e839.crm4.dynamics.com |
-| Entitlement | Power Apps Community |
+| Environment URL | https://moss.crm4.dynamics.com (was orgf853e839.crm4.dynamics.com until 22 Dec 2026) |
+| Entitlement | Power Apps Premium trial (25 licences, ends 19 Jan 2027) |
 | VNEXT Assignment | Confirmed |
 
 ## 2. Identity and Access
 
 | Property | Observed Value |
 |---|---|
-| Business Unit | orgf853e839 |
+| Business Unit | orgf853e839 (root business unit name, unchanged by the URL rename) |
 | Security Roles | System Administrator, Basic User |
 | PAC Account | mohamad@moudzx.onmicrosoft.com |
 | PAC Authentication | Successful |

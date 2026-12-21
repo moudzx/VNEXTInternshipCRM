@@ -85,7 +85,7 @@ npm start watch        # test harness in the browser (optional)
 To deploy a change:
 
 1. Raise `version` in `ControlManifest.Input.xml` (for example 0.0.1 → 0.0.2). Dataverse ignores a push with the same version.
-2. Sign in once: `pac auth create --environment https://orgf853e839.crm4.dynamics.com`.
+2. Sign in once: `pac auth create --environment https://moss.crm4.dynamics.com`.
 3. Push: `pac pcf push --publisher-prefix vn`.
 4. The control is already in the `VNEXTInternshipCRM` solution and on the form, so nothing else changes. Refresh the record with **Ctrl+F5**.
 5. Export and unpack the solution (see [deployment-guide.md § 7](deployment-guide.md#7-keep-the-repository-in-sync)).

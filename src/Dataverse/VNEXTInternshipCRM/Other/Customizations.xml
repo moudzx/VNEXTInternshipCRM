@@ -17,6 +17,7 @@
   <AppModuleSiteMaps />
   <AppModules />
   <EntityDataProviders />
+  <CanvasApps />
   <appaction_appactionrule_classicrulesset>
     <appaction_appactionrule_classicrules appactionid.uniquename="vn__Mscrm.HomepageGrid.{!EntityLogicalName}.NewRecord!vn_VNEXTCRM!vn_opportunity!1" appactionruleid.uniquename="msdyn_Mscrm.CreateSelectedEntityPermission!1">
       <iscustomizable>1</iscustomizable>

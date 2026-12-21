@@ -24,6 +24,7 @@
     <fetchxml>
       <fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="true">
         <entity name="vn_lead">
+          <order attribute="vn_nextfollowupdate" descending="false" />
           <attribute name="vn_name" />
           <attribute name="vn_leadid" />
           <attribute name="statuscode" />

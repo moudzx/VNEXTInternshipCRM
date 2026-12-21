@@ -42,7 +42,7 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
             var callerService = new DataverseService(context.Service);
             Entity opportunity = callerService.Retrieve(OpportunityTable, target.Id,
                 "vn_name", "ownerid", "statecode", "statuscode", "vn_stage", "vn_probability",
-                "vn_total", "vn_maximumdiscount", "vn_commandsequence", "vn_currentapproval",
+                "vn_total", "transactioncurrencyid", "vn_maximumdiscount", "vn_commandsequence", "vn_currentapproval",
                 "vn_decisionmaker", "vn_need", "vn_account", "vn_primarycontact",
                 "vn_expectedclosedate", "vn_nextstep", "vn_proposalsummary", "createdon");
 
@@ -111,7 +111,11 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
                     if (total <= 0m || !HasPositiveLine(context.Service, opportunity.Id))
                         throw CrmPluginException.Create("CRM014", "Won requires at least one positive Line and a positive Total.");
 
-                    if (total >= Policy.ApprovalAmount || maxDiscount > Policy.ApprovalDiscount)
+                    // BR22: the approval amount is in the base currency (USD), so compare the Total converted to base.
+                    decimal totalInBase = CurrencyService.ToBase(total,
+                        CurrencyService.GetRate(context.SystemReader, opportunity.GetAttributeValue<EntityReference>("transactioncurrencyid")));
+                    PolicySettings policy = PolicySettings.Load(context.SystemReader);
+                    if (totalInBase >= policy.ApprovalAmount || maxDiscount > policy.ApprovalDiscount)
                         ValidateCurrentApproval(context.Service, opportunity, total, maxDiscount);
 
                     update["statuscode"] = new OptionSetValue(OpportunityStatus.Won);

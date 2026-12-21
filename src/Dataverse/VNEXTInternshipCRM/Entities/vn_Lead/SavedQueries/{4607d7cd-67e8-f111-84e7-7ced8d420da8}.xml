@@ -36,7 +36,11 @@
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
             <condition attribute="ownerid" operator="eq-userid" />
-            <condition attribute="vn_nextfollowupdate" operator="olderthan-x-days" value="1" />
+            <filter type="or">
+              <condition attribute="vn_nextfollowupdate" operator="today" />
+              <condition attribute="vn_nextfollowupdate" operator="yesterday" />
+              <condition attribute="vn_nextfollowupdate" operator="olderthan-x-days" value="1" />
+            </filter>
           </filter>
         </entity>
       </fetch>

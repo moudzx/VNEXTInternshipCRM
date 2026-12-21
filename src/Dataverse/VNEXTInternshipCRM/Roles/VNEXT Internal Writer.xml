@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{adf0b5b9-87fd-f111-a2d0-7ced8d420da8}" name="VNEXT Internal Writer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <Description>SR03 scoped internal writer: Approval Request C/R/W/Append/AppendTo/Assign, Opportunity BPF instance C/R/W/Append/AppendTo, Opportunity R/W/Append/AppendTo (pointer + parent coordination), read Process/Process Stage/User. No Delete, Share, import or customization.</Description>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendTovn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvAppendTovn_Opportunity" level="Global" />
+    <RolePrivilege name="prvAppendTovn_opportunitysalesprocess" level="Global" />
+    <RolePrivilege name="prvAppendToWorkflow" level="Global" />
+    <RolePrivilege name="prvAppendvn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvAppendvn_Opportunity" level="Global" />
+    <RolePrivilege name="prvAppendvn_opportunitysalesprocess" level="Global" />
+    <RolePrivilege name="prvAssignvn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvCreateSharePointData" level="Global" />
+    <RolePrivilege name="prvCreatevn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvCreatevn_opportunitysalesprocess" level="Global" />
+    <RolePrivilege name="prvReadPluginAssembly" level="Global" />
+    <RolePrivilege name="prvReadPluginType" level="Global" />
+    <RolePrivilege name="prvReadSdkMessage" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStep" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStepImage" level="Global" />
+    <RolePrivilege name="prvReadSharePointData" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvReadUser" level="Global" />
+    <RolePrivilege name="prvReadvn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvReadvn_Opportunity" level="Global" />
+    <RolePrivilege name="prvReadvn_opportunitysalesprocess" level="Global" />
+    <RolePrivilege name="prvReadWorkflow" level="Global" />
+    <RolePrivilege name="prvWriteSharePointData" level="Global" />
+    <RolePrivilege name="prvWritevn_ApprovalRequest" level="Global" />
+    <RolePrivilege name="prvWritevn_Opportunity" level="Global" />
+    <RolePrivilege name="prvWritevn_opportunitysalesprocess" level="Global" />
+  </RolePrivileges>
+</Role>

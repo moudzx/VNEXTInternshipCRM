@@ -25,7 +25,7 @@ flowchart TD
     BI --> DV
 ```
 
-`*` planned (M4–M5).
+`*` planned (M5–M7).
 
 ## 2. Two kinds of server logic
 
@@ -74,7 +74,7 @@ Parameters, responses and rules are in [m3-server-logic.md](m3-server-logic.md).
 
 | Guard | Tables | Main rules |
 |---|---|---|
-| `MasterDataValidationPlugin` (PL01) | Account, Contact, Product | Contact needs an Account and valid email/phone; Primary Contact belongs to the Account; SKU format and uniqueness rules; price range; nothing in use is deactivated or deleted |
+| `MasterDataValidationPlugin` (PL01) | Account, Contact, Product | Contact needs an Account and valid email/phone; Primary Contact belongs to the Account; an Account with Contacts can't be deleted; SKU format and uniqueness rules; price cap in USD; nothing in use is deactivated or deleted |
 | `SalesGuardPlugin` (PL02) | Lead, Opportunity, Opportunity Line, Approval Request, Opportunity Sales Process (BPF) | Lead lifecycle (New → Contacted → Qualified/Disqualified); system-maintained fields are read-only; Opportunities and Lines change only through commands; no deletes or ownership changes |
 | `ActivityHistoryPlugin` (PL03) | Task, Phone Call | Completed or cancelled activities are frozen; Regarding must be a CRM record; date and phone-call rules |
 
@@ -84,16 +84,20 @@ Parameters, responses and rules are in [m3-server-logic.md](m3-server-logic.md).
 VNEXTInternshipCRM.Plugins/
 ├── Infrastructure/CrmPluginBase.cs     tracing, CRMxxx error contract, correlation id
 ├── Common/
-│   ├── Constants/CrmConstants.cs       status values, stages, policy limits, role and API names
+│   ├── Constants/CrmConstants.cs       status values, stages, fixed limits, role, API and environment variable names
 │   ├── Context/PluginExecutionContext.cs   caller service, SystemReader, InternalWriter
-│   ├── Services/                       Authorization, ProtectedOperationScope, InternalWriter, BPF, Dataverse helpers
+│   ├── Services/                       Authorization, ProtectedOperationScope, InternalWriter, BPF, Currency, PolicySettings, Dataverse helpers
 │   └── Validation/                     contact points, row versions, lead qualification, argument checks
 ├── Guards/                             GuardRequest + PL01, PL02, PL03
 ├── Lead/QualifyLeadPlugin.cs
 └── Opportunity/                        TransitionOpportunityPlugin, EditOpportunityLinePlugin
 ```
 
-### 3.4 Deal Health PCF
+### 3.4 Money and policy values
+
+The base currency is **US Dollar**; records keep their own currency (for example LBP deals). Every money limit is compared in USD: `CurrencyService` converts with the currency's exchange rate (`base = amount / rate`). The approval amount, approval discount and maximum discount come from the environment variables `vn_ApprovalAmount`, `vn_ApprovalDiscount` and `vn_MaxDiscount`, read by `PolicySettings` (invariant culture; a missing value fails with CRM009). `vn_StaleDays` and `vn_EscalationDays` are defined for the M5 flows. Details: [m4-ux-policy-updates.md](m4-ux-policy-updates.md).
+
+### 3.5 Deal Health PCF
 
 A read-only virtual (React) control on the Opportunity form. It gets six columns from the form (Last Progress On, Expected Close Date, Next Follow-up Date, Stage, Status, Next Step), applies the BR30 rules in the browser, and shows the result. It makes no Web API calls and has no outputs, so it can never be a second source of business logic or change data: the server-side guards stay the only authority. It sees only records the user can already open, because it reads values from the user's own form.
 
@@ -119,9 +123,9 @@ The plug-ins repeat these checks in `AuthorizationService` (Rep: owner only; Man
 |---|---|---|
 | **Calling user** (`context.Service`) | Every business read and write | Dataverse enforces the caller's own privileges and record access |
 | **SYSTEM, read-only** (`context.SystemReader`) | Configuration reads (environment variable), role lookups, integrity checks such as "is this Product used by an open Opportunity?" or "does this LineId already belong to another Opportunity?" | The caller may not be able to see the record needed for the check. Only booleans and ids are used; nothing is returned to the caller. |
-| **Internal writer** (`context.InternalWriter`) | Creating and updating Opportunity Sales Process (BPF) records; superseding an approval request | Users have no direct write access to these records, so they can't edit them by hand. The writer is a dedicated user whose id is stored in the environment variable `vn_InternalWriterUserId`. It is not SYSTEM. |
+| **Internal writer** (`context.InternalWriter`) | Creating and updating Opportunity Sales Process (BPF) records; superseding an approval request | Users have no direct write access to these records, so they can't edit them by hand. The writer is the application user **VNEXT CRM Internal Writer**, whose id is stored in the environment variable `vn_InternalWriterUserId`. It is not SYSTEM. |
 
-> **Development note:** `vn_InternalWriterUserId` currently points to the developer's account. Before any shared or production deployment, create a dedicated application user that has only the privileges it needs (create, read and write on `vn_opportunitysalesprocess` and `vn_approvalrequest`), and set the variable to that user.
+The writer's only role, **VNEXT Internal Writer**, grants organization-level create/read/write/append/append to (and assign) on Approval Request, create/read/write/append/append to on Opportunity Sales Process, read/write/append/append to on Opportunity, read on Process and User, and Append To on Process (each BPF record links to the process definition). It has no delete, share, import or customization rights.
 
 ### 4.3 Error contract
 
@@ -144,6 +148,9 @@ The original platform message, which can name records or users in other business
 | Client-generated `LineId` for EXT12 | Makes Add safe to repeat. The id is checked so that it can't be reused on another Opportunity. |
 | Status reason values follow the environment, not the SRS | The values were created before the SRS numbers were fixed. Changing them would mean recreating the choice columns. `CrmConstants` is the single source of truth. See [m3-server-logic.md § Status values](m3-server-logic.md#status-values). |
 | Fiscal year = calendar year, quarterly periods | Lets the "Closed Deals This Quarter" view use the `this-fiscal-period` operator |
+| Base currency USD; limits compared in base currency | The SRS states limits "in base currency"; one rule for deals in any currency |
+| Policy values in environment variables | SRS §1; can be changed per environment without a rebuild, and the Welcome page shows the same numbers the plug-ins use |
+| Account delete blocked by PL01 | The native Account → Contact delete cascade is locked by the platform; the guard enforces the SRS "Restrict unsafe delete" |
 
 ## 6. Implementation status
 
@@ -154,8 +161,10 @@ The original platform message, which can name records or users in other business
 | EXT11 Transition Opportunity | Deployed and tested (Advance, Won, Lost; Won with an approval waits for EXT13) |
 | Command buttons and dialogs | Deployed; tested up to the server call |
 | EXT12 Edit Opportunity Line | Deployed and tested |
-| PL01 / PL02 / PL03 guards (49 steps) | Deployed and tested |
-| EXT13 Deal approval | Planned (M5) |
+| PL01 / PL02 / PL03 guards (50 steps) | Deployed and tested |
+| EXT13 Deal approval and Submit/Cancel commands | Planned (M5) |
+| Welcome page, dashboards in navigation, Do Not Contact banner | Deployed (21–22 Dec) |
+| Least-privilege internal writer (application user) | Deployed and tested (Advance Stage) |
 | Deal Health PCF (`VNEXT.DealHealthPanel`) | Deployed on the Opportunity form (M4 Part 1); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
 | Sales Rep Workbench code app | Next (M4 Part 2) |
 | Power Automate, Copilot Studio, Power BI | Planned |

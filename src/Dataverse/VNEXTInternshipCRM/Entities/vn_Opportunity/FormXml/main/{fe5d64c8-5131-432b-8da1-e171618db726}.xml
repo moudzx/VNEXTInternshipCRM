@@ -9,14 +9,14 @@
       <tabs>
         <tab verticallayout="true" id="{E3C92960-D943-48E2-8A33-A395D75CDC3B}" IsUserDefined="1" name="General" expanded="true" labelid="{d968e2e1-3f0f-4ad4-a554-ae947bacae21}">
           <labels>
-            <label description="" languagecode="1033" />
+            <label description="General" languagecode="1033" />
           </labels>
           <columns>
             <column width="100%">
               <sections>
                 <section name="Deal Health" id="cd5b383b-ba69-446a-857a-db97ce3fcc7c" IsUserDefined="0" locklevel="0" showlabel="false" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115" labelid="{03ba1dd6-5770-4b94-aa29-e427a279b600}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Deal Health" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -31,7 +31,7 @@
                 </section>
                 <section showlabel="true" showbar="false" IsUserDefined="0" id="{E732D2C9-7737-4A3C-884A-E7A20BA68988}" name="Deal Overview" columns="11" labelid="{2cbccb44-5a1c-4f43-8f54-3a16fd9d2cbc}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Deal Overview" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -87,7 +87,7 @@
                 </section>
                 <section name="Deal Details" id="d114ad7f-72d2-48eb-8cd4-08c254b7d214" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="11" labelwidth="115" labelid="{ebfb88d5-0f16-4d19-948f-beea23599b6f}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Deal Details" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -146,7 +146,7 @@
                 </section>
                 <section id="{f23750f7-687a-4531-a7c2-6a6d317fece0}" name="section_progress" showbar="false" IsUserDefined="0" showlabel="true" columns="11" labelid="{11b0844c-4ffa-4adf-9e32-b6802b6b8302}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Progress" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -157,6 +157,19 @@
                         <control id="vn_stageenteredon" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="vn_stageenteredon" disabled="true" />
                       </cell>
                     </row>
+                    <row>
+                      <cell locklevel="0" id="{2dc8ec5b-3dc8-450d-ad4b-2fd86d3f3fb3}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                      <cell id="{f0aa7ece-2a09-4bca-a12c-45a76f05046b}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Last Progress On" languagecode="1033" />
+                        </labels>
+                        <control id="vn_lastprogresson" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="vn_lastprogresson" disabled="true" />
+                      </cell>
+                    </row>
                   </rows>
                 </section>
               </sections>
@@ -165,14 +178,14 @@
         </tab>
         <tab verticallayout="true" id="{75b011ee-4c69-4d64-9bdb-02e7152d9343}" IsUserDefined="1" name="tab_products_approvals" expanded="true" labelid="{30f6513d-442e-4ea0-b1b5-221f609a279f}">
           <labels>
-            <label description="" languagecode="1033" />
+            <label description="Products &amp; Approvals" languagecode="1033" />
           </labels>
           <columns>
             <column width="100%">
               <sections>
                 <section name="Related Records" id="def38ed5-3c9c-4d1f-a0bc-1ae3e9c98bb5" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115" labelid="{51246772-78ef-4376-bef7-21040ed06697}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Opportunity Lines" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -203,7 +216,7 @@
                 </section>
                 <section id="{eb4614e0-a547-4920-9d3b-c5f77ba4c38d}" name="section_pricing_summary" showbar="false" IsUserDefined="0" showlabel="true" columns="11" labelid="{95af1868-6d03-42aa-b090-7d1452af4086}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Pricing Summary" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -224,7 +237,7 @@
                 </section>
                 <section id="{c62240d1-025b-43b4-93b0-498f598d4c03}" name="section_current_approval" showbar="false" IsUserDefined="0" showlabel="true" columns="11" labelid="{75debce6-cad1-43aa-872a-77c94dd23dba}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Current Approval" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -244,13 +257,13 @@
                 </section>
                 <section id="{31bc08f5-77e8-4e12-8a7d-2b5e272eeee5}" name="section_approval_requests" showbar="false" IsUserDefined="0" showlabel="true" columns="1" labelid="{bfe630c3-01e2-4b55-a147-aa524ff74b93}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Approval Requests" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
                       <cell locklevel="0" id="{6ce685e9-fba7-4a7f-97de-578858a23e52}" rowspan="4" colspan="1" auto="false" labelid="{66ea22d4-8550-40b1-a3e6-7f0e81000f9e}">
                         <labels>
-                          <label description="Approval Requests" languagecode="1033" />
+                          <label description="Opportunity Lines" languagecode="1033" />
                         </labels>
                         <control indicationOfSubgrid="true" id="ApprovalRequests" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
                           <parameters>
@@ -279,14 +292,14 @@
         </tab>
         <tab verticallayout="true" id="{b23bacf7-58ec-4fdf-8651-c0312e3d24d9}" IsUserDefined="1" name="tab_outcome" expanded="true" labelid="{dc42d8d8-a084-4efc-9cfe-087f4c8413de}">
           <labels>
-            <label description="" languagecode="1033" />
+            <label description="Outcome" languagecode="1033" />
           </labels>
           <columns>
             <column width="100%">
               <sections>
                 <section id="{aa0c6717-aef1-491a-9493-2f21fe898032}" name="section_closure" showbar="false" IsUserDefined="0" showlabel="true" columns="11" labelid="{28a95f00-9fcf-40d3-86c5-eb57638853f2}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Closure" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
@@ -333,14 +346,14 @@
         </tab>
         <tab verticallayout="true" id="{d9f08357-772e-4ea4-a1fa-dcd852e81859}" IsUserDefined="1" name="tab_timeline" expanded="true" labelid="{b6728ecb-09ff-4f88-9a6b-915c0d44d0e9}">
           <labels>
-            <label description="" languagecode="1033" />
+            <label description="Timeline" languagecode="1033" />
           </labels>
           <columns>
             <column width="100%">
               <sections>
                 <section id="{35b8a3f4-0b97-4204-821b-0370f8307500}" name="section_activity_history" showbar="false" IsUserDefined="0" showlabel="true" columns="1" labelid="{aa58caf6-c276-4181-b604-c9963595bdba}">
                   <labels>
-                    <label description="" languagecode="1033" />
+                    <label description="Activity History" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>

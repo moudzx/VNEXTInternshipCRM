@@ -97,7 +97,7 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
 
             Entity newLine = null;
             if (operation == "Add")
-                newLine = BuildLine(execution, caller, opportunity, lineId);   // all validation before any write
+                newLine = BuildLine(execution, caller, context.SystemReader, opportunity, lineId);   // all validation before any write
 
             // ---- 1st mutation: conditional compare-and-bump (EXT02) --------------------------
             int sequence = opportunity.GetAttributeValue<int?>("vn_commandsequence") ?? 0;
@@ -118,7 +118,7 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
             context.Tracing.Trace("EXT12 {0} committed. Opportunity {1}, Line {2}, Total {3}.", operation, opportunity.Id, lineId, total);
         }
 
-        private static Entity BuildLine(IPluginExecutionContext execution, DataverseService caller, Entity opportunity, Guid lineId)
+        private static Entity BuildLine(IPluginExecutionContext execution, DataverseService caller, IOrganizationService rates, Entity opportunity, Guid lineId)
         {
             Guid productId = PluginValidator.RequireInput<Guid>(execution, "ProductId");
             decimal quantity = PluginValidator.RequireInput<decimal>(execution, "Quantity");
@@ -128,13 +128,15 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
 
             if (quantity <= 0m || quantity > Policy.MaxQuantity || decimal.Round(quantity, 3) != quantity)
                 throw CrmPluginException.Create("CRM008", "Quantity must be greater than 0, at most 10,000, with up to 3 decimal places.");
-            if (discount < 0m || discount > Policy.MaxDiscount || decimal.Round(discount, 2) != discount)
-                throw CrmPluginException.Create("CRM008", "Discount % must be between 0 and 30, with up to 2 decimal places.");
+            decimal maxDiscount = PolicySettings.Load(rates).MaxDiscount;
+            if (discount < 0m || discount > maxDiscount || decimal.Round(discount, 2) != discount)
+                throw CrmPluginException.Create("CRM008", "Discount % must be between 0 and " +
+                    maxDiscount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", with up to 2 decimal places.");
 
             Entity product;
             try
             {
-                product = caller.Retrieve("vn_product", productId, "vn_name", "vn_sku", "vn_unitprice", "statecode");
+                product = caller.Retrieve("vn_product", productId, "vn_name", "vn_sku", "vn_unitprice", "transactioncurrencyid", "statecode");
             }
             catch (Exception)
             {
@@ -143,11 +145,26 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
             if ((product.GetAttributeValue<OptionSetValue>("statecode")?.Value ?? -1) != 0)
                 throw CrmPluginException.Create("CRM008", "Only an active Product can be added.");
 
-            decimal unitPrice = product.GetAttributeValue<Money>("vn_unitprice")?.Value ?? 0m;
+            decimal productPrice = product.GetAttributeValue<Money>("vn_unitprice")?.Value ?? 0m;
             string sku = product.GetAttributeValue<string>("vn_sku");
             string name = product.GetAttributeValue<string>("vn_name");
-            if (unitPrice <= 0m || unitPrice > Policy.MaxUnitPrice || string.IsNullOrWhiteSpace(sku))
+
+            // Currency: the Product's price is in the Product's currency; the Line is in the deal's currency.
+            // The price cap is in the base currency (USD).
+            EntityReference productCurrency = product.GetAttributeValue<EntityReference>("transactioncurrencyid");
+            EntityReference dealCurrency = opportunity.GetAttributeValue<EntityReference>("transactioncurrencyid");
+            decimal productRate = CurrencyService.GetRate(rates, productCurrency);
+            decimal dealRate = CurrencyService.SameCurrency(productCurrency, dealCurrency) ? productRate : CurrencyService.GetRate(rates, dealCurrency);
+
+            if (productPrice <= 0m || CurrencyService.ToBase(productPrice, productRate) > Policy.MaxUnitPrice || string.IsNullOrWhiteSpace(sku))
                 throw CrmPluginException.Create("CRM008", "The Product has an invalid SKU or Unit Price.");
+
+            // Same currency: copy the price exactly. Different currency: convert and round to 2 decimals (BR17 rounding).
+            decimal unitPrice = CurrencyService.SameCurrency(productCurrency, dealCurrency)
+                ? productPrice
+                : Round2(CurrencyService.Convert(productPrice, productRate, dealRate));
+            if (unitPrice <= 0m)
+                throw CrmPluginException.Create("CRM008", "The Product's price is too small to express in this deal's currency.");
 
             // BR17: exact decimal arithmetic, midpoint away from zero.
             decimal gross, discountAmount, net;
@@ -195,8 +212,10 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
             decimal total = lines.Sum(l => l.GetAttributeValue<Money>("vn_netamount")?.Value ?? 0m);
             decimal maxDiscount = lines.Count == 0 ? 0m : lines.Max(l => l.GetAttributeValue<decimal?>("vn_discountpercent") ?? 0m);
 
-            if (total < 0m || total > Policy.MaxTotal)
-                throw CrmPluginException.Create("CRM009", "The Opportunity Total would exceed 1,000,000,000.");
+            // The cap is in the base currency (USD): convert the deal Total before comparing.
+            decimal dealRate = CurrencyService.GetRate(context.SystemReader, opportunity.GetAttributeValue<EntityReference>("transactioncurrencyid"));
+            if (total < 0m || CurrencyService.ToBase(total, dealRate) > Policy.MaxTotal)
+                throw CrmPluginException.Create("CRM009", "The Opportunity Total would exceed 1,000,000,000 USD (base currency).");
 
             var parent = new Entity(OpportunityTable, opportunity.Id);
             parent["vn_total"] = new Money(total);

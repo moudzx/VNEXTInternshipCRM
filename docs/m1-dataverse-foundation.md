@@ -15,7 +15,7 @@ Source of requirements: VNEXT Internship 2026 CRM BRD/SRS, Version 1.4.2.
 | Environment | Mohamad Mostafa's Environment |
 | Type | Developer |
 | Region | Europe |
-| Base Currency | Lebanese Pound |
+| Base Currency | Lebanese Pound at M1; US Dollar since 21 Dec 2026 (see [m4-ux-policy-updates.md](m4-ux-policy-updates.md)) |
 | Solution | VNEXTInternshipCRM |
 | Publisher Prefix | vn |
 
@@ -82,6 +82,8 @@ implement the SRS requirement for Active-only SKU uniqueness.
 
 ## 6. Relationships and Delete Behavior
 
+![Table relationships](vnext_crm_table_relationships_erd.png)
+
 The following relationships were reviewed and configured with
 Referential behavior and Restrict deletion.
 
@@ -99,9 +101,12 @@ Referential behavior and Restrict deletion.
 
 Other cascade settings were left at None where reviewed.
 
-Native Contact `parentcustomerid` and Account `primarycontactid`
-relationships were identified but were not exposed in the solution
-relationship views. Their cascade metadata remains pending verification.
+**Update 21 Dec 2026:** a live check found that Opportunity → Approval
+Request and the Lead's resulting-Opportunity link (`vn_lead.vn_opportunity`)
+were Remove Link; both are now Restrict. The native Account → Contact
+relationship (`contact_customer_accounts`) was fully parental: Assign,
+Share, Unshare and Reparent are now None. Its delete cascade is locked by
+the platform, so PL01 blocks deleting an Account that has Contacts.
 
 ## 7. Activity Configuration
 
@@ -133,6 +138,11 @@ Table auditing was enabled for:
 Column auditing was enabled for the selected business-critical fields,
 including lifecycle outcomes, relationships, ownership, pricing,
 approval results, customer contactability and activity status.
+
+**Update 21 Dec 2026:** a DM14 sweep found eight lookups without column
+audit (Opportunity current approval, account, primary contact, originating
+lead; Approval Request deal owner and opportunity; Line opportunity; Lead
+duplicate of). All are now audited.
 
 ## 9. Known Deviations and Verification Items
 
@@ -167,7 +177,7 @@ Additional server-side enforcement is required.
 
 The following remain pending deeper verification:
 
-- Native Account and Contact relationship cascade metadata.
+- Native Account and Contact relationship cascade metadata (verified and adjusted 21 Dec 2026).
 - Native Task and Phone Call state and Status Reason metadata.
 - Phone Call ActivityParty target compatibility.
 - Full native Regarding metadata and supported targets.

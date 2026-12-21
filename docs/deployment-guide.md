@@ -5,16 +5,18 @@
 | Item | Value |
 |---|---|
 | Solution | `VNEXTInternshipCRM` (unmanaged, development), publisher prefix `vn` |
-| Environment | `https://orgf853e839.crm4.dynamics.com` |
+| Environment | `https://moss.crm4.dynamics.com` (renamed from `orgf853e839` on 22 Dec 2026) |
+| Base currency | US Dollar; LBP at 89,500 per USD |
 | App | VNEXT CRM |
 | Plug-in assembly | `VNEXTInternshipCRM.Plugins`, AssemblyVersion **1.0.0.0**, signed, sandbox |
 | Custom APIs | `vn_QualifyLead`, `vn_TransitionOpportunity`, `vn_EditOpportunityLine` |
-| Steps | 49 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
-| Environment variable | `vn_InternalWriterUserId` |
-| Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html` (source in `src/WebResources/`) |
+| Steps | 50 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
+| Environment variables | `vn_InternalWriterUserId`, `vn_ApprovalAmount` (50000), `vn_ApprovalDiscount` (10), `vn_MaxDiscount` (30), `vn_StaleDays` (14), `vn_EscalationDays` (7) |
+| Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
 | Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
 | Code component (PCF) | `vn_VNEXT.DealHealthPanel` on the Opportunity form **Information** (source `src/PCF/DealHealthPanel/`); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
 | BPF | Opportunity Sales Process (`vn_opportunitysalesprocess`): Qualify → Develop → Propose → Close |
+| Security role | VNEXT Internal Writer (for the internal writer application user) |
 
 ## 2. Prerequisites
 
@@ -36,6 +38,14 @@ Keep `AssemblyVersion` at **1.0.0.0**. Dataverse updates an assembly in place on
 
 ## 4. Deploy a new build of the assembly
 
+Quickest way (keeps the registered types and steps):
+
+```powershell
+pac plugin push --pluginId bbc736dd-e57c-47a6-aa28-747a24c6a9e9 --pluginFile src/Plugins/VNEXTInternshipCRM.Plugins/bin/Release/net48/VNEXTInternshipCRM.Plugins.dll
+```
+
+Or with the Plug-in Registration Tool:
+
 1. `pac tool prt`, then connect to the environment.
 2. Select **(Assembly) VNEXTInternshipCRM.Plugins**, then **Update**.
 3. Browse to `bin/Release/net48/VNEXTInternshipCRM.Plugins.dll`, tick all plug-in types, then **Update Selected Plugins**.
@@ -49,12 +59,13 @@ Importing the solution brings everything except the environment variable's value
 
 1. Import the solution (`pac solution import --path exports/VNEXTInternshipCRM.zip`), or move it with a pipeline.
 2. Create the **internal writer**:
-   - an application user (or a dedicated licensed user)
-   - a custom role with Create, Read and Write (Organization) on Opportunity Sales Process and Approval Request, plus Read on Opportunity and Lead
-3. Set `vn_InternalWriterUserId` to that user's `systemuserid`.
-4. Set the fiscal year to start on 1 January with quarterly periods (System Settings → Fiscal Year). The "Closed Deals This Quarter" view depends on this.
-5. Share the VNEXT CRM app with the sales roles.
-6. Run the smoke test below.
+   - an Entra app registration (no secret needed) and, in the admin centre, an **application user** for it in the root business unit
+   - give it only the **VNEXT Internal Writer** role (imported with the solution); see [architecture.md § 4.2](architecture.md#42-which-identity-does-what)
+3. Set the current value of `vn_InternalWriterUserId` to that user's `systemuserid` (`/api/data/v9.2/systemusers?$filter=applicationid eq <client-id>&$select=systemuserid`).
+4. Check the policy environment variables (defaults: 50000 / 10 / 30 / 14 / 7). Set the base currency to USD (new environment) or run the Base Currency Conversion app; limits are compared in the base currency.
+5. Set the fiscal year to start on 1 January with quarterly periods (System Settings → Fiscal Year). The "Closed Deals This Quarter" view depends on this.
+6. Share the VNEXT CRM app with the sales roles.
+7. Run the smoke test below.
 
 ## 6. Post-deployment smoke test
 
@@ -122,3 +133,14 @@ git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 | 2026-12-20 | Deal Health PCF `vn_VNEXT.DealHealthPanel` 0.0.1 pushed and added to the solution (React virtual control, Fluent 9.46.2 in the manifest) | M. Mostafa |
 | 2026-12-20 | Opportunity form **Information**: new first section "Deal Health" with the PCF; `stateCode` bound to `statecode`; duplicate Last Progress On removed; "Save as" copy of the form deleted | Claude |
 | 2026-12-20 | Deal Health bundle updated: full-width layout, colored status edge, Status Reason handled as Open/Closed | Claude |
+| 2026-12-21 | Managed Environment enabled; Power Apps Premium trial; manual environment backup | M. Mostafa, Claude |
+| 2026-12-21 | Opportunity form: 14 empty tab/section labels filled | Claude |
+| 2026-12-21 | Base currency LBP → USD (Base Currency Conversion app, LBP 89,500/USD); money column limits raised | Claude |
+| 2026-12-21 | Assembly file 1.0.3.0: `CurrencyService` (limits in USD, line price conversion), `PolicySettings` (environment variables), PL01 Account delete guard + new PreValidation step | Claude |
+| 2026-12-21 | Policy environment variables created; Won dialog text in USD | Claude |
+| 2026-12-21 | Relationships: Opportunity → Approval Request and Opportunity → Lead set to Restrict; Account → Contact ownership cascades off | Claude |
+| 2026-12-21 | BPF stage fields per BR12; views V01/V02/V05/V06/V08/V10/V11 fixed; C01 renamed; C03 on V05; DM14 column audit | Claude |
+| 2026-12-21 | Site map Dashboards group; Account/Contact forms limited; Do Not Contact banner (`vn_/scripts/contact-form.js`) | Claude |
+| 2026-12-22 | Internal writer moved to application user "VNEXT CRM Internal Writer" with role "VNEXT Internal Writer" (+ Append To Process) | M. Mostafa, Claude |
+| 2026-12-22 | Dashboards: charts first, icons, Manager Overview restricted to managers/admins; Welcome home page (`vn_/pages/welcome.html`) | Claude |
+| 2026-12-22 | Environment URL renamed to `moss.crm4.dynamics.com`; `pac` profile re-created | M. Mostafa, Claude |
