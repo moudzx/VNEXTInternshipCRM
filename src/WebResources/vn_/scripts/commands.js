@@ -3,14 +3,16 @@
  *
  * Buttons on the Lead and Opportunity forms and on the Opportunity Lines subgrid call these
  * functions. Each one collects input (in vn_/pages/command-dialog.html when input is needed)
- * and calls the matching Custom API. All rules are enforced on the server; the checks here
- * only give a friendlier message before the call.
+ * and calls the matching Custom API (or, for Disqualify, saves one ordinary status update that
+ * the PL02 guard validates). All rules are enforced on the server; the checks here only give a
+ * friendlier message before the call.
  */
 var VN = window.VN || {};
 VN.Commands = (function () {
     "use strict";
 
     var DIALOG = "vn_/pages/command-dialog.html";
+    var LEAD_NEW = 1;
     var LEAD_CONTACTED = 127440001;
     var STAGES = [
         { value: 100000000, name: "Qualify" },
@@ -98,6 +100,18 @@ VN.Commands = (function () {
             company: value(form, "vn_companyname") || "",
             need: value(form, "vn_need") || ""
         }, 600);
+    }
+
+    // BR07: an Open (New or Contacted) Lead is closed as Disqualified with a reason and comments.
+    function disqualifyLead(primaryControl) {
+        var form = formFrom(primaryControl);
+        if (!form || !ensureSaved(form)) return;
+        var status = value(form, "statuscode");
+        if (status !== null && status !== LEAD_NEW && status !== LEAD_CONTACTED) {
+            alertText("This Lead is already closed.");
+            return;
+        }
+        openDialog("disqualify", form, "Disqualify Lead", null, 560);
     }
 
     // ---------------------------------------------------------------- Opportunity
@@ -214,6 +228,7 @@ VN.Commands = (function () {
 
     return {
         qualifyLead: qualifyLead,
+        disqualifyLead: disqualifyLead,
         advanceStage: advanceStage,
         markWon: markWon,
         markLost: markLost,

@@ -65,26 +65,25 @@ namespace VNEXTInternshipCRM.Plugins.Guards
             if (!request.IsCreate && ProtectedOperationScope.IsWithin(context.Context, request.Id, ApiNames.QualifyLead))
                 return; // EXT10 nested write
 
-            // Deactivate dialog (SetState) to Disqualified: PostOperation stamps the server UTC time.
+            // Status change to Disqualified (Disqualify button, Deactivate, API): PostOperation makes
+            // sure the server UTC time is stamped. An Update that includes statecode also runs
+            // SetState as a child; the Update's PreOperation may already have stamped the time.
             if (context.Context.Stage == 40)
             {
-                // When the form saves an Update that includes statecode, the platform runs SetState
-                // as a child of that Update. The Update's PreOperation already stamped the time.
-                IPluginExecutionContext parent = context.Context.ParentContext;
-                bool stampedByParentUpdate = parent != null && parent.MessageName == "Update" &&
-                                             parent.PrimaryEntityId == request.Id;
-                if (request.IsSetState && !stampedByParentUpdate &&
-                    request.NewOption("statuscode") == LeadStatus.Disqualified)
+                if (request.IsSetState && request.NewOption("statuscode") == LeadStatus.Disqualified)
                 {
-                    var stamp = new Entity("vn_lead", request.Id);
-                    stamp["vn_disqualifiedon"] = DateTime.UtcNow;
-                    context.Service.Update(stamp);
+                    Entity saved = context.SystemReader.Retrieve("vn_lead", request.Id, new ColumnSet("vn_disqualifiedon"));
+                    if (saved.GetAttributeValue<DateTime?>("vn_disqualifiedon") == null)
+                    {
+                        var stamp = new Entity("vn_lead", request.Id);
+                        stamp["vn_disqualifiedon"] = DateTime.UtcNow;
+                        context.Service.Update(stamp);
+                    }
                 }
                 return;
             }
             if (request.IsUpdate && request.Has("vn_disqualifiedon") &&
-                request.Changes.Attributes.Keys.All(k => k == "vn_disqualifiedon" || k == "vn_leadid" ||
-                                                         k.StartsWith("modified") || k == "versionnumber") &&
+                request.Changes.Attributes.Keys.All(k => k == "vn_disqualifiedon" || k == "vn_leadid" || IsPlatformColumn(k)) &&
                 ProtectedOperationScope.IsWithin(context.Context, request.Id, "SetState", "SetStateDynamicEntity"))
                 return; // the PostOperation stamp above
 
@@ -149,6 +148,11 @@ namespace VNEXTInternshipCRM.Plugins.Guards
                     throw CrmPluginException.Create("CRM001", "This status reason is not allowed.");
             }
         }
+
+        // Columns the platform adds to any update on its own (they never carry business data).
+        private static bool IsPlatformColumn(string column) =>
+            column.StartsWith("modified") || column == "versionnumber" ||
+            column == "timezoneruleversionnumber" || column == "utcconversiontimezonecode";
 
         private static void ValidateLeadData(Entity lead, GuardRequest request)
         {

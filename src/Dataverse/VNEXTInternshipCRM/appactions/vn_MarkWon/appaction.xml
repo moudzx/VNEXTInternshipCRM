@@ -27,7 +27,7 @@
   <location>0</location>
   <name>vn_MarkWon</name>
   <onclickeventjavascriptfunctionname>VN.Commands.markWon</onclickeventjavascriptfunctionname>
-  <onclickeventjavascriptparameters>[{"type":2,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
   <onclickeventjavascriptwebresourceid>
     <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
   </onclickeventjavascriptwebresourceid>

@@ -39,7 +39,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md]
 |---|---|
 | Data model (M1) | Lead, Account, Contact, Product, Opportunity, Opportunity Line, Approval Request, Task / Phone Call; choices, keys, money and date behaviors |
 | Security (M2) | Sales Representative, Sales Manager and Sales Administrator roles; business units Sales A / Sales B |
-| App and UX | VNEXT CRM app with a Welcome home page and tutorial, Rep Workspace and Manager Overview dashboards (manager-only), site map icons, header logo and theme, forms, the 13 SRS views, Do Not Contact banner on Contact |
+| App and UX | VNEXT CRM app with a Welcome home page and tutorial, Rep Workspace and Manager Overview dashboards (manager-only), site map icons, header logo and theme, forms, the 13 SRS views, Do Not Contact banner on Contact, Lead **Disqualify** button (Deactivate/Activate hidden), Closed Amount hidden on Lost deals |
 | Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03 (50 steps), least-privilege internal writer for BPF and approval records |
 | Policy | Environment variables `vn_ApprovalAmount`, `vn_ApprovalDiscount`, `vn_MaxDiscount`, `vn_StaleDays`, `vn_EscalationDays`; every money limit is compared in the base currency (USD) |
 | Command buttons (M3) | Qualify, Advance Stage, Mark Won, Mark Lost, Add Line, Remove Line, with input dialogs (`src/WebResources/`) |
@@ -53,7 +53,7 @@ VNEXTInternshipCRM/
 ├── docs/                    Project documentation (start here)
 ├── src/
 │   ├── Dataverse/           Unpacked solution (export + unpack)
-│   ├── WebResources/vn_/    Command script, dialog page, Contact form script, Welcome page
+│   ├── WebResources/vn_/    Command script, dialog page, Contact and Opportunity form scripts, Welcome page
 │   ├── PCF/
 │   │   └── DealHealthPanel/     Deal Health code component (React, Fluent UI v9)
 │   └── Plugins/
@@ -90,7 +90,7 @@ The full procedure, the step registrations and the deployment log are in [docs/d
 | [m2-security-configuration.md](docs/m2-security-configuration.md) | Roles, business units, test users (M2) |
 | [m3-server-logic.md](docs/m3-server-logic.md) | Custom APIs, guards, error codes, registrations, test results (M3) |
 | [m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md) | Deal Health PCF: rules, inputs, accessibility, build and deploy, problems solved (M4) |
-| [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md) | Base currency USD, policy environment variables, BPF stages, views and dashboards, Welcome page, relationships, audit, internal writer (21–22 Dec) |
+| [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md) | Base currency USD, policy environment variables, BPF stages, views and dashboards, Welcome page, relationships, audit, internal writer, Disqualify command and guard fix (21–23 Dec) |
 | [deployment-guide.md](docs/deployment-guide.md) | Build, deploy, post-deploy checks, deployment log |
 | [environment-readiness.md](docs/environment-readiness.md) | Tooling and environment set-up |
 | [synthetic-data-policy.md](docs/synthetic-data-policy.md) | Rules for test data |
@@ -107,4 +107,4 @@ M3 server logic is deployed and tested in the development environment (December 
 
 M4 Part 1, the Deal Health PCF, is deployed on the Opportunity form and checked on open and closed deals (20 December 2026).
 
-On 21–22 December the base currency moved to USD, the policy values became environment variables, and the BPF, views, dashboards, navigation, relationships, audit and internal writer were aligned with the SRS; see [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md). The environment URL is now `moss.crm4.dynamics.com`. The Rep A / Rep B journeys and the Sales Rep Workbench (Part 2) are next.
+On 21–23 December the base currency moved to USD, the policy values became environment variables, and the BPF, views, dashboards, navigation, relationships, audit and internal writer were aligned with the SRS. Leads got a Disqualify button, and a PL02 bug that blocked every disqualification was fixed; see [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md). The environment URL is now `moss.crm4.dynamics.com`. The Rep A / Rep B journeys and the Sales Rep Workbench (Part 2) are next.

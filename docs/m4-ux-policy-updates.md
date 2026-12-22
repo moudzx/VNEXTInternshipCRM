@@ -112,7 +112,28 @@ The missing Append To Process privilege first caused CRM013 on Advance Stage; it
 - `src/Plugins` can also be built without NuGet using Roslyn and Mono reference assemblies (used from a Linux workspace); the normal build is `dotnet build -c Release` on Windows.
 - An empty command component library **VNEXTCRM_DefaultCommandLibrary** was created by the command designer when Power Fx was enabled. It holds no formulas. Modern commands that run JavaScript can't use Power Fx visibility, so the seven commands stay always visible and the server keeps refusing wrong-time actions.
 
-## 11. Open items
+## 11. Lead Disqualify command (BR07)
+
+A Disqualify button replaces the clumsy route "fill the Outcome tab, save, then Deactivate".
+
+| Item | Detail |
+|---|---|
+| Button | **Disqualify** (`vn_DisqualifyLead`) on the Lead main form, next to Qualify. It calls `VN.Commands.disqualifyLead` with the form (PrimaryControl) and works only for New or Contacted Leads. |
+| Dialog | `command-dialog.html`, mode `disqualify`. It asks for the Disqualification Reason (read from the column's metadata), Comments and, for Duplicate, the other Lead (search by topic or last name, never the Lead itself). |
+| Save | One ordinary update: statecode 1, statuscode Disqualified (127440002), reason, comments, and Duplicate Of when needed. There's no Custom API; the SRS calls Disqualify an ordinary change. The PL02 guard validates it, trims the comments and stamps Disqualified On. |
+| Hidden built-in buttons | Deactivate and Activate on the Lead form and the Leads grid. Deactivate offered "Qualified", which is always rejected, and Activate on a closed Lead is always rejected. Hiding them only changes the screen: the guard still applies to any API, import or flow. |
+| Command parameters | Qualify, Disqualify, Advance Stage, Mark Won, Mark Lost, Add Line (form) and Add Line (Lines grid) now pass the form (PrimaryControl) instead of the table name, so the script no longer depends on the old `Xrm.Page`. Remove Lines keeps its selected-rows parameters. Advance Stage and Mark Lost got their icons back (Forward, Cancel). |
+| Grid Delete button | Left as it is. It's a legacy button the command designer can't hide, and a hide entry doesn't affect it. It only appears for users with Delete permission on Leads, which no sales role has, so only System Administrators see it. PL02 still rejects deleting a Lead. |
+
+**Guard fix (PL02, assembly file 1.0.4.0):** disqualifying never worked by any route, Deactivate included. The guard's own follow-up update that stamps Disqualified On was rejected as an edit to a closed Lead (CRM005), for two reasons. The platform adds `timezoneruleversionnumber` to that update, and the status-change root passes the Lead as `EntityMoniker`, which `ProtectedOperationScope` didn't read. Both are fixed, and the stamp is now written only when Disqualified On is still empty. Tested on "Test - disqualify": it closed as Disqualified, Disqualified On was set, and both a later edit and reopening were rejected with CRM005.
+
+**Publishing note:** buttons created through the Web API (`appactions`) don't show up in the app until the command bar is saved and published in the command designer, which also publishes the command library. Expect a few minutes of caching after that.
+
+## 12. Closed Amount hidden on Lost deals
+
+A Lost Opportunity always stores Closed Amount 0.00. That's correct for reporting, but on the form it only adds noise. New web resource `vn_/scripts/opportunity-form.js` (`VNEXT.OpportunityForm.onLoad`, registered on the Opportunity "Information" form's OnLoad) hides the Closed Amount field when Status Reason is Lost. It runs again after every data load, so the field also disappears right after Mark Lost refreshes the form. Won deals still show the amount. This only changes the form: the value is stored as before and still appears in views such as V09 and in reports.
+
+## 13. Open items
 
 | Item | Notes |
 |---|---|
@@ -120,3 +141,4 @@ The missing Append To Process privilege first caused CRM013 on Advance Stage; it
 | Test records | Account "TEST – delete guard check" and Contact "Test DeleteGuard" from the delete-guard test can be deleted (Contact first). |
 | Rep journey | Sign in as Rep A1 to confirm Manager Overview and the manager section of the Welcome page are hidden. |
 | Approval supersede by the new writer | Can only be tested once EXT13 creates approval requests (M5). |
+| Mark Contacted button | Optional: the same pattern as Disqualify for New → Contacted (Next Step required). |

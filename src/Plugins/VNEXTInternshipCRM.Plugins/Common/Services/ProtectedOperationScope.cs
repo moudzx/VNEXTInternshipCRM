@@ -39,6 +39,10 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
             if (apiContext.InputParameters.Contains("Target") &&
                 apiContext.InputParameters["Target"] is EntityReference target)
                 return target.Id;
+            // SetState / SetStateDynamicEntity carry the record as EntityMoniker.
+            if (apiContext.InputParameters.Contains("EntityMoniker") &&
+                apiContext.InputParameters["EntityMoniker"] is EntityReference moniker)
+                return moniker.Id;
             return apiContext.PrimaryEntityId;
         }
     }

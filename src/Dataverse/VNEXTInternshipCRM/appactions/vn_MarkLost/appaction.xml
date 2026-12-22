@@ -19,7 +19,7 @@
     <logicalname>vn_opportunity</logicalname>
   </contextentity>
   <contextvalue>vn_opportunity</contextvalue>
-  <fonticon>$clientsvg:Cancel</fonticon>
+  <fonticon>Cancel</fonticon>
   <hidden>0</hidden>
   <iscustomizable>1</iscustomizable>
   <isdisabled>0</isdisabled>
@@ -27,7 +27,7 @@
   <location>0</location>
   <name>vn_MarkLost</name>
   <onclickeventjavascriptfunctionname>VN.Commands.markLost</onclickeventjavascriptfunctionname>
-  <onclickeventjavascriptparameters>[{"type":2,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
   <onclickeventjavascriptwebresourceid>
     <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
   </onclickeventjavascriptwebresourceid>

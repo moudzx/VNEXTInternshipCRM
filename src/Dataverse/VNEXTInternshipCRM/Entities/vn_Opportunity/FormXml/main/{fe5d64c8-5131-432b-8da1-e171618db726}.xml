@@ -442,6 +442,16 @@
         <Role Id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
         <Role Id="{ddcc2798-1492-9017-9552-e6d66fa686ae}" />
       </DisplayConditions>
+      <formLibraries>
+        <Library name="vn_/scripts/opportunity-form.js" libraryUniqueId="{c1e92bb2-b185-400a-b790-69d1747cef5a}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="false">
+          <Handlers>
+            <Handler functionName="VNEXT.OpportunityForm.onLoad" libraryName="vn_/scripts/opportunity-form.js" handlerUniqueId="{50d0843a-77a8-45f1-b1fa-8edec861b13c}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
       <controlDescriptions>
         <controlDescription forControl="{4f33f24e-08c0-4954-8ce7-db3e4a59b617}">
           <customControl id="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}">

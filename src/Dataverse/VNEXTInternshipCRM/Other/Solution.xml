@@ -118,6 +118,7 @@
       <RootComponent type="61" schemaName="vn_/pages/welcome.html" behavior="0" />
       <RootComponent type="61" schemaName="vn_/scripts/commands.js" behavior="0" />
       <RootComponent type="61" schemaName="vn_/scripts/contact-form.js" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/scripts/opportunity-form.js" behavior="0" />
       <RootComponent type="62" schemaName="vn_VNEXTCRM" behavior="0" />
       <RootComponent type="80" schemaName="vn_VNEXTCRM" behavior="0" />
       <RootComponent type="9" schemaName="vn_accountaccounttype" behavior="0" />

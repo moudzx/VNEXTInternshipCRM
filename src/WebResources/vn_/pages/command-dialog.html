@@ -7,9 +7,10 @@
 <!--
   VNEXT CRM – command dialog (web resource vn_/pages/command-dialog.html)
   Opened by vn_/scripts/commands.js with Xrm.Navigation.navigateTo. Modes:
-    qualify  → vn_QualifyLead          (Lead)
-    won/lost → vn_TransitionOpportunity (Opportunity)
-    addline  → vn_EditOpportunityLine   (Opportunity)
+    qualify    → vn_QualifyLead          (Lead)
+    disqualify → Lead status update checked by the PL02 guard (BR07)
+    won/lost   → vn_TransitionOpportunity (Opportunity)
+    addline    → vn_EditOpportunityLine   (Opportunity)
   The server validates everything; this page only collects input and shows the result.
 -->
 <style>
@@ -65,6 +66,8 @@
   var msg = document.getElementById("msg");
   var submitBtn = document.getElementById("submit");
   var done = false;
+  var LEAD_DISQUALIFIED = 127440002;   // vn_lead statuscode (Inactive)
+  var DUPLICATE = 100000003;           // vn_disqualificationreason
 
   function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
@@ -159,6 +162,48 @@
         }).then(function (r) {
           finish(r.WasAlreadyQualified ? "This Lead was already qualified." : "Lead qualified. The new Opportunity is linked on the Lead.");
         });
+      }
+    },
+
+    disqualify: {
+      label: "Disqualify",
+      render: function () {
+        form.appendChild(el('<p class="intro">Closes the Lead as Disqualified. No Opportunity is created, and the Lead can’t be reopened.</p>'));
+        form.appendChild(el('<div class="field"><label for="reason">Disqualification reason<span class="req">*</span></label><select id="reason"><option value="">Loading…</option></select></div>'));
+        form.appendChild(el('<div id="dupBox" class="field hidden"><label for="dupSearch">Duplicate of<span class="req">*</span></label><input id="dupSearch" placeholder="Type at least 2 letters of the other Lead’s topic or last name"><select id="dup" size="5" style="margin-top:6px"></select><div class="hint">The other Lead is only linked, never merged.</div></div>'));
+        form.appendChild(el('<div class="field"><label for="comments">Comments<span class="req">*</span></label><textarea id="comments" maxlength="2000" placeholder="Why is this Lead not going ahead?"></textarea></div>'));
+        request("GET", "EntityDefinitions(LogicalName='vn_lead')/Attributes(LogicalName='vn_disqualificationreason')/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet($select=Options)")
+          .then(function (r) {
+            $("reason").innerHTML = '<option value="">Choose a reason</option>' + r.OptionSet.Options.map(function (o) {
+              return '<option value="' + o.Value + '">' + esc(o.Label.UserLocalizedLabel ? o.Label.UserLocalizedLabel.Label : o.Value) + "</option>";
+            }).join("");
+          }).catch(function (e) { showError(e.message); });
+        $("reason").addEventListener("change", function () { $("dupBox").classList.toggle("hidden", Number(this.value) !== DUPLICATE); });
+        var timer;
+        $("dupSearch").addEventListener("input", function () {
+          clearTimeout(timer);
+          var q = this.value.trim().replace(/'/g, "''");
+          timer = setTimeout(function () {
+            if (q.length < 2) { $("dup").innerHTML = ""; return; }
+            request("GET", "vn_leads?$select=vn_name,vn_lastname,statuscode&$filter=vn_leadid ne " + ctx.id + " and (contains(vn_name,'" + q + "') or contains(vn_lastname,'" + q + "'))&$orderby=vn_name&$top=20").then(function (r) {
+              $("dup").innerHTML = r.value.map(function (l) {
+                return '<option value="' + l.vn_leadid + '">' + esc(l.vn_name) + (l.vn_lastname ? " · " + esc(l.vn_lastname) : "") + " · " + esc(l["statuscode@OData.Community.Display.V1.FormattedValue"] || "") + "</option>";
+              }).join("") || '<option disabled>No other Leads found</option>';
+            }).catch(function (e) { showError(e.message); });
+          }, 250);
+        });
+      },
+      submit: function () {
+        var reason = Number($("reason").value), comments = $("comments").value.trim();
+        if (!reason) throw new Error("Choose a disqualification reason.");
+        if (!comments) throw new Error("Enter comments.");
+        var body = { statecode: 1, statuscode: LEAD_DISQUALIFIED, vn_disqualificationreason: reason, vn_disqualificationcomments: comments };
+        if (reason === DUPLICATE) {
+          if (!$("dup").value) throw new Error("Select the Lead this one duplicates.");
+          body["vn_DuplicateOf@odata.bind"] = "/vn_leads(" + $("dup").value + ")";
+        }
+        // One ordinary update; the PL02 guard validates it and stamps Disqualified On.
+        return request("PATCH", "vn_leads(" + ctx.id + ")", body).then(function () { finish("Lead disqualified."); });
       }
     },
 

@@ -12,7 +12,7 @@
 | Custom APIs | `vn_QualifyLead`, `vn_TransitionOpportunity`, `vn_EditOpportunityLine` |
 | Steps | 50 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
 | Environment variables | `vn_InternalWriterUserId`, `vn_ApprovalAmount` (50000), `vn_ApprovalDiscount` (10), `vn_MaxDiscount` (30), `vn_StaleDays` (14), `vn_EscalationDays` (7) |
-| Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
+| Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/scripts/opportunity-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
 | Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
 | Code component (PCF) | `vn_VNEXT.DealHealthPanel` on the Opportunity form **Information** (source `src/PCF/DealHealthPanel/`); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
 | BPF | Opportunity Sales Process (`vn_opportunitysalesprocess`): Qualify → Develop → Propose → Close |
@@ -144,3 +144,6 @@ git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 | 2026-12-22 | Internal writer moved to application user "VNEXT CRM Internal Writer" with role "VNEXT Internal Writer" (+ Append To Process) | M. Mostafa, Claude |
 | 2026-12-22 | Dashboards: charts first, icons, Manager Overview restricted to managers/admins; Welcome home page (`vn_/pages/welcome.html`) | Claude |
 | 2026-12-22 | Environment URL renamed to `moss.crm4.dynamics.com`; `pac` profile re-created | M. Mostafa, Claude |
+| 2026-12-22 | Lead **Disqualify** button and dialog (BR07); Deactivate/Activate hidden on Lead form and grid; all VNEXT form commands pass PrimaryControl; Advance Stage and Mark Lost icons restored | Claude |
+| 2026-12-23 | Assembly file 1.0.4.0: PL02 Disqualify stamp fix (`IsPlatformColumn`, EntityMoniker in `ProtectedOperationScope`) | M. Mostafa, Claude |
+| 2026-12-23 | Opportunity form script `vn_/scripts/opportunity-form.js`: Closed Amount hidden on Lost deals | Claude |

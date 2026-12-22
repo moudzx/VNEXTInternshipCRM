@@ -168,7 +168,7 @@ Registered as synchronous PreOperation steps, except where PostOperation is note
 | Lead | Disqualified needs a reason and comments; Duplicate needs "Duplicate Of" | CRM001 |
 | Lead | Qualified only through `vn_QualifyLead`; can't go back to New | CRM005 / CRM001 |
 | Lead | Closed Leads can't be edited or reopened; result fields are system-only | CRM005 |
-| Lead | Disqualified On is stamped with server UTC time (in the same Update, or PostOperation for a plain SetState) | – |
+| Lead | Disqualified On is stamped with server UTC time (in the Update, and by the status-change PostOperation if still empty) | – |
 | Opportunity | Created only by `vn_QualifyLead` | CRM005 |
 | Opportunity | Can't be deleted or reassigned | CRM017 / CRM018 |
 | Opportunity | Stage, Total, probability, status etc. change only through commands; only the editable fields listed below can be changed directly | CRM006 |
@@ -261,7 +261,7 @@ The policy values are read by `PolicySettings`; a missing or invalid value fails
 
 - Roles: see [m2-security-configuration.md § M3 Changes](m2-security-configuration.md#m3-changes-december-2026).
 - View "Closed Deals This Quarter" uses `this-fiscal-period` (the fiscal year is the calendar year, split into quarters).
-- Lead form: the header Status Reason is editable, so users can mark a Lead Contacted or Disqualified from the form.
+- Lead form: the header Status Reason is editable, so users can mark a Lead Contacted. Disqualify uses the **Disqualify** button (since 23 Dec; see [m4-ux-policy-updates.md](m4-ux-policy-updates.md)), because Inactive status reasons can't be picked in an Active record's Status Reason field.
 - Required levels, lengths, money ranges and Date Only behaviors were aligned with the SRS. Form layouts were redone. Backups of the old layouts: web resources `vn_/backup/form-layouts-2026-12-17*.xml`, kept outside the solution.
 
 ---
@@ -312,6 +312,7 @@ Run on 17 December 2026 against the development environment, using the M2 test u
 1. Omitted optional Guid parameters arrived as `Guid.Empty`, so every qualify call failed with CRM003.
 2. Access-denied faults inside a plug-in came back as CRM000 with the raw platform text. They now map to CRM013, and the raw text stays in the trace log.
 3. Disqualifying in one save (status plus reason) failed with CRM005. The platform runs SetState as a child of the Update, and the PostOperation stamp was refused. The stamp now happens in the Update itself.
+4. *(23 Dec)* Disqualifying still failed with CRM005 by every route. The stamp update carries the platform column `timezoneruleversionnumber`, and the status-change root passes the Lead as `EntityMoniker`, so the stamp exemption never matched. Both are handled now (assembly file 1.0.4.0), and the stamp is written only when Disqualified On is empty.
 4. Qualifying as a user who has Create rights on the BPF (for example a System Administrator) failed with CRM005 "BPF instance already exists". Dataverse starts the BPF automatically for such users, and the code then tried to create a second one. The code now adopts the automatically created instance when it's active and at Qualify. Verified as both a System Administrator and Rep A1: exactly one BPF instance each time.
 
 **Not yet covered:**

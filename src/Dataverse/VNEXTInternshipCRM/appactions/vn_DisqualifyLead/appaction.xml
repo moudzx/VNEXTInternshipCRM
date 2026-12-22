@@ -1,0 +1,41 @@
+<appaction uniquename="vn_DisqualifyLead">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Disqualify Lead">
+    <label description="Disqualify Lead" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Disqualify">
+    <label description="Disqualify" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Close this New or Contacted Lead as Disqualified, with a reason and comments.">
+    <label description="Close this New or Contacted Lead as Disqualified, with a reason and comments." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Disqualify Lead">
+    <label description="Disqualify Lead" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_lead</logicalname>
+  </contextentity>
+  <contextvalue>vn_lead</contextvalue>
+  <fonticon>Cancel</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_DisqualifyLead</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.disqualifyLead</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>20.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>
