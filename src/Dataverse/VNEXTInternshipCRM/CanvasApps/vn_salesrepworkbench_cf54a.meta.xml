@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>vn_salesrepworkbench_cf54a</Name>
+  <AppVersion>2026-12-23T21:37:42Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
+  <MinClientVersion>0.0.0.0</MinClientVersion>
+  <Tags>{}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(255,255,255,1)</BackgroundColor>
+  <DisplayName>Sales Rep Workbench</DisplayName>
+  <Description></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"NotSpecified","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"leads":{"entitySetName":"vn_leads","logicalName":"vn_lead"},"opportunities":{"entitySetName":"vn_opportunities","logicalName":"vn_opportunity"},"tasks":{"entitySetName":"tasks","logicalName":"task"},"phonecalls":{"entitySetName":"phonecalls","logicalName":"phonecall"},"accounts":{"entitySetName":"accounts","logicalName":"account"},"contacts":{"entitySetName":"contacts","logicalName":"contact"},"environment_39a902ba":{"entitySetName":"Environment","logicalName":"environment_39a902ba"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>4</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"vn_lead","componenttype":1},{"logicalname":"vn_opportunity","componenttype":1},{"logicalname":"task","componenttype":1},{"logicalname":"phonecall","componenttype":1},{"logicalname":"account","componenttype":1},{"logicalname":"contact","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <CodeAppPackageUris>
+    <CodeAppPackageUri>/CanvasApps/vn_salesrepworkbench_cf54a_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/vn_salesrepworkbench_cf54a_CodeAppPackages/.pa/power.config.json_ContentType_application/json</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/vn_salesrepworkbench_cf54a_CodeAppPackages/assets/index-D-pqBOD4.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/vn_salesrepworkbench_cf54a_CodeAppPackages/assets/index-pJl34qMJ.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/vn_salesrepworkbench_cf54a_CodeAppPackages/vite.svg_ContentType_image/svg+xml</CodeAppPackageUri>
+  </CodeAppPackageUris>
+</CanvasApp>

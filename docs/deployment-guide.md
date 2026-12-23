@@ -15,6 +15,7 @@
 | Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/scripts/opportunity-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
 | Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
 | Code component (PCF) | `vn_VNEXT.DealHealthPanel` on the Opportunity form **Information** (source `src/PCF/DealHealthPanel/`); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
+| Code app | Sales Rep Workbench (source `src/CodeApps/SalesRepWorkbench/`); see [m4-code-app-workbench.md](m4-code-app-workbench.md) |
 | BPF | Opportunity Sales Process (`vn_opportunitysalesprocess`): Qualify → Develop → Propose → Close |
 | Security role | VNEXT Internal Writer (for the internal writer application user) |
 
@@ -22,7 +23,8 @@
 
 - Windows with Visual Studio 2022 or the .NET SDK, plus the .NET Framework 4.8 Developer Pack
 - Power Platform CLI (`pac`) 2.x
-- Node.js LTS and npm (for the PCF)
+- Node.js LTS and npm (for the PCF and the code app)
+- Power Apps CLI `pa` for the code app (`npm install -g @microsoft/power-apps-cli`)
 - Plug-in Registration Tool (`pac tool prt`)
 - A System Administrator or System Customizer account in the environment
 
@@ -64,7 +66,7 @@ Importing the solution brings everything except the environment variable's value
 3. Set the current value of `vn_InternalWriterUserId` to that user's `systemuserid` (`/api/data/v9.2/systemusers?$filter=applicationid eq <client-id>&$select=systemuserid`).
 4. Check the policy environment variables (defaults: 50000 / 10 / 30 / 14 / 7). Set the base currency to USD (new environment) or run the Base Currency Conversion app; limits are compared in the base currency.
 5. Set the fiscal year to start on 1 January with quarterly periods (System Settings → Fiscal Year). The "Closed Deals This Quarter" view depends on this.
-6. Share the VNEXT CRM app with the sales roles.
+6. Share the VNEXT CRM app with the sales roles, and Sales Rep Workbench with the sales users.
 7. Run the smoke test below.
 
 ## 6. Post-deployment smoke test
@@ -96,6 +98,16 @@ pac pcf push --publisher-prefix vn    # after raising version in ControlManifest
 ```
 
 If the push fails with `SolutionPackager.log ... being used by another process`, run `dotnet build-server shutdown`, delete `obj\PowerAppsToolsTemp_vn`, and push again. The control is already in the solution and on the form, so a push is enough; then export and unpack (§7).
+
+### Updating the Sales Rep Workbench
+
+```powershell
+cd src/CodeApps/SalesRepWorkbench
+npm run build
+pa app push --solution-id bbfe73ff-ece7-f111-84e7-7ced8d420da8
+```
+
+The app ID in `power.config.json` makes the push update the existing app. Then export and unpack (§7).
 
 ## 7. Keep the repository in sync
 
@@ -152,3 +164,4 @@ git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 | 2026-12-23 | Multi-line fields set to 4 rows on six forms (Lead, Opportunity, Approval Request, Product, Task and Phone Call quick create) | Claude |
 | 2026-12-23 | Table icons on the five VNEXT tables | Claude |
 | 2026-12-23 | Assembly file 1.0.6.0: Email in PL03, automatic Mark Contacted, Do Not Contact check, Lead as participant; 10 new steps; Mark as Sent button; Call To optional on the form | M. Mostafa, Claude |
+| 2026-12-23 | Sales Rep Workbench code app published to the solution and shared with Rep A1 and Rep A2 (play access) | M. Mostafa, Claude |

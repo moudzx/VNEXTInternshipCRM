@@ -98,6 +98,7 @@
       <RootComponent type="20" id="{ed5a44d5-b2e8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="20" id="{fe0b6fee-d8e3-f111-84e8-7ced8d420da8}" behavior="0" />
       <RootComponent type="29" id="{dd6dd9e5-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
+      <RootComponent type="300" schemaName="vn_salesrepworkbench_cf54a" behavior="0" />
       <RootComponent type="300" schemaName="vn_vnextcrmdefaultcommandlibrary_4fc14" behavior="0" />
       <RootComponent type="60" id="{517ad394-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="60" id="{88eb1960-abe8-f111-84e7-7ced8d420da8}" behavior="0" />

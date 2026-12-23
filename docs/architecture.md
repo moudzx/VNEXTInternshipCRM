@@ -101,6 +101,10 @@ The base currency is **US Dollar**; records keep their own currency (for example
 
 A read-only virtual (React) control on the Opportunity form. It gets six columns from the form (Last Progress On, Expected Close Date, Next Follow-up Date, Stage, Status, Next Step), applies the BR30 rules in the browser, and shows the result. It makes no Web API calls and has no outputs, so it can never be a second source of business logic or change data: the server-side guards stay the only authority. It sees only records the user can already open, because it reads values from the user's own form.
 
+### 3.6 Sales Rep Workbench
+
+A hosted code app (React, TypeScript) with a Today and a Qualify screen. It reads Dataverse through generated services as the signed-in user, edits only a Lead's Next Step and Next Follow-up Date, and qualifies through the same `vn_QualifyLead` Custom API as the model-driven app. See [m4-code-app-workbench.md](m4-code-app-workbench.md).
+
 ## 4. Security model
 
 ### 4.1 Roles and record access
@@ -166,5 +170,5 @@ The original platform message, which can name records or users in other business
 | Welcome page, dashboards in navigation, Do Not Contact banner | Deployed (21–22 Dec) |
 | Least-privilege internal writer (application user) | Deployed and tested (Advance Stage) |
 | Deal Health PCF (`VNEXT.DealHealthPanel`) | Deployed on the Opportunity form (M4 Part 1); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
-| Sales Rep Workbench code app | Next (M4 Part 2) |
+| Sales Rep Workbench code app | Published and shared with the reps (M4 Part 2); one Rep A1 test pending; see [m4-code-app-workbench.md](m4-code-app-workbench.md) |
 | Power Automate, Copilot Studio, Power BI | Planned |
