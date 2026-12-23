@@ -69,6 +69,9 @@
   table.err td:first-child{font-weight:600;color:var(--purple-dark);white-space:nowrap;width:70px}
   .mgr{display:none}
   .show-mgr .mgr{display:block}
+  .workbench{display:none;margin-top:12px;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .show-rep .workbench{display:flex}
+  .workbench p{margin:0}
   .foot{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
   .skeleton{color:#C8C6C4}
 </style>
@@ -91,6 +94,11 @@
     <button class="tile alert" type="button" data-open="actsoverdue"><div class="num skeleton" data-count="actsoverdue">–</div><div class="lbl">Overdue activities</div><div class="hint">Past their due time · opens Rep Workspace</div></button>
     <button class="tile" type="button" data-open="myopps"><div class="num skeleton" data-count="myopps">–</div><div class="lbl">My open deals</div><div class="hint">Sorted by expected close</div></button>
   </div>
+
+  <section class="card workbench" aria-label="Sales Rep Workbench">
+    <p><b>Sales Rep Workbench</b><br>Your follow-ups, tasks, calls and deals on one page, and a quick way to qualify Leads.</p>
+    <a class="btn btn-primary" href="https://apps.powerapps.com/play/e/ad3f3985-53c8-e132-af11-45c3c7a6074a/app/75a34e64-526e-4755-bf00-d7f4e4e07c1a?tenantId=41c5de71-2802-4286-9c85-53c703d843e6" target="_blank" rel="noopener">Open Workbench</a>
+  </section>
 
   <div class="grid2">
     <section>
@@ -212,6 +220,8 @@
   };
   var DASHBOARDS = { repdash: "88eb1960-abe8-f111-84e7-7ced8d420da8", mgrdash: "517ad394-ade8-f111-84e7-7ced8d420da8" };
   var MANAGER_ROLES = ["Sales Manager", "Sales Administrator", "System Administrator"];
+  // The Workbench link shows only for these roles. The app itself must also be shared with the user.
+  var WORKBENCH_ROLES = ["Sales Representative", "System Administrator"];
 
   function xrm() {
     try { if (window.parent && window.parent.Xrm) return window.parent.Xrm; } catch (e) { /* cross-frame */ }
@@ -287,6 +297,7 @@
     shown.forEach(function (n) { var s = document.createElement("span"); s.className = "badge"; s.textContent = n; box.appendChild(s); });
     var isManager = names.some(function (n) { return MANAGER_ROLES.indexOf(n) !== -1; });
     if (isManager) document.body.classList.add("show-mgr");
+    if (names.some(function (n) { return WORKBENCH_ROLES.indexOf(n) !== -1; })) document.body.classList.add("show-rep");
   }
 
   document.addEventListener("click", function (e) {
