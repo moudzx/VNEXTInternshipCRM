@@ -50,6 +50,16 @@ namespace VNEXTInternshipCRM.Plugins.Common.Constants
         }
     }
 
+    /// <summary>Platform status values of the native Phone Call and Email activities.</summary>
+    public static class ActivityStatus
+    {
+        public const int StateCompleted = 1;
+
+        public const int EmailReceived = 4;
+        public const int EmailPendingSend = 6;
+        public const int EmailSending = 7;
+    }
+
     public static class DisqualificationReason
     {
         public const int NoFit = 100000000;

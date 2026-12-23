@@ -76,7 +76,7 @@ Parameters, responses and rules are in [m3-server-logic.md](m3-server-logic.md).
 |---|---|---|
 | `MasterDataValidationPlugin` (PL01) | Account, Contact, Product | Contact needs an Account and valid email/phone; Primary Contact belongs to the Account; an Account with Contacts can't be deleted; SKU format and uniqueness rules; price cap in USD; nothing in use is deactivated or deleted |
 | `SalesGuardPlugin` (PL02) | Lead, Opportunity, Opportunity Line, Approval Request, Opportunity Sales Process (BPF) | Lead lifecycle (New → Contacted → Qualified/Disqualified); system-maintained fields are read-only; Opportunities and Lines change only through commands; no deletes or ownership changes |
-| `ActivityHistoryPlugin` (PL03) | Task, Phone Call | Completed or cancelled activities are frozen; Regarding must be a CRM record; date and phone-call rules |
+| `ActivityHistoryPlugin` (PL03) | Task, Phone Call, Email | Completed or cancelled activities are frozen; Regarding must be a CRM record; date and participant rules; no email to Do Not Contact; a completed Phone Call or sent Email moves its New Lead to Contacted |
 
 ### 3.3 Code structure
 
@@ -161,7 +161,7 @@ The original platform message, which can name records or users in other business
 | EXT11 Transition Opportunity | Deployed and tested (Advance, Won, Lost; Won with an approval waits for EXT13) |
 | Command buttons and dialogs | Deployed; tested up to the server call |
 | EXT12 Edit Opportunity Line | Deployed and tested |
-| PL01 / PL02 / PL03 guards (50 steps) | Deployed and tested |
+| PL01 / PL02 / PL03 guards (60 steps) | Deployed and tested |
 | EXT13 Deal approval and Submit/Cancel commands | Planned (M5) |
 | Welcome page, dashboards in navigation, Do Not Contact banner | Deployed (21–22 Dec) |
 | Least-privilege internal writer (application user) | Deployed and tested (Advance Stage) |

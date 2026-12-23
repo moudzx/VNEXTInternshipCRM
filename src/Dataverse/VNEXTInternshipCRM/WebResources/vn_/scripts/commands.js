@@ -6,6 +6,8 @@
  * and calls the matching Custom API (or, for Disqualify, saves one ordinary status update that
  * the PL02 guard validates). All rules are enforced on the server; the checks here only give a
  * friendlier message before the call.
+ *
+ * Mark as Sent (Email form) logs an email that was sent outside the app, for example from Outlook.
  */
 var VN = window.VN || {};
 VN.Commands = (function () {
@@ -226,7 +228,37 @@ VN.Commands = (function () {
         });
     }
 
+    // ---------------------------------------------------------------- Email
+    // Completes the email as Sent. PL03 checks it and marks a regarding New Lead as Contacted.
+    function markEmailSent(primaryControl) {
+        var form = formFrom(primaryControl);
+        if (!form || !ensureSaved(form)) return;
+        var status = value(form, "statuscode");
+        if (status !== null && status !== 1 && status !== 8) { // 1 Draft, 8 Failed
+            alertText("This email is already sent or closed.");
+            return;
+        }
+        Xrm.Navigation.openConfirmDialog({
+            title: "Mark as Sent",
+            text: "Use this for an email you already sent outside the app, for example from Outlook. Nothing is sent now, and the record can't be changed afterwards.",
+            confirmButtonLabel: "Mark as Sent"
+        }).then(function (r) {
+            if (!r.confirmed) return;
+            Xrm.Utility.showProgressIndicator("Saving…");
+            return Xrm.WebApi.updateRecord("email", recordId(form), { statecode: 1, statuscode: 3 })
+                .then(function () {
+                    Xrm.Utility.closeProgressIndicator();
+                    return form.data.refresh(false);
+                })
+                .catch(function (e) {
+                    Xrm.Utility.closeProgressIndicator();
+                    alertText(e.message, "Could not mark as sent");
+                });
+        });
+    }
+
     return {
+        markEmailSent: markEmailSent,
         qualifyLead: qualifyLead,
         disqualifyLead: disqualifyLead,
         advanceStage: advanceStage,

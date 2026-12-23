@@ -134,13 +134,16 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{f54f30d6-7630-499d-b3e4-aed70000d102}" showlabel="true" locklevel="0" colspan="2">
+                      <cell rowspan="4" id="{f54f30d6-7630-499d-b3e4-aed70000d102}" showlabel="true" locklevel="0" colspan="2">
                         <labels>
                           <label description="Response Comments" languagecode="1033" />
                         </labels>
                         <control id="vn_responsecomments" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_responsecomments" disabled="true" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
               </sections>

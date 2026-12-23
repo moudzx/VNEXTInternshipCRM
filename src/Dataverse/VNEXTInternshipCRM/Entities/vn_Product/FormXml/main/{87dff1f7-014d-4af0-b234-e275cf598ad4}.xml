@@ -34,13 +34,16 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{e1b50f88-f177-43d9-b697-9b0e404510b3}" locklevel="0" colspan="2" rowspan="1">
+                      <cell id="{e1b50f88-f177-43d9-b697-9b0e404510b3}" locklevel="0" colspan="2" rowspan="4">
                         <labels>
                           <label description="Description" languagecode="1033" />
                         </labels>
                         <control id="vn_description" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_description" disabled="false" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
                 <section name="Pricing &amp; Status" id="743080dc-1d30-4162-a0c8-86d1c306678c" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="11" labelwidth="115">

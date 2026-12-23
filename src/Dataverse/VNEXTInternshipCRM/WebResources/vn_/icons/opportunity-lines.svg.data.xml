@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{8f61b3dc-07ff-f111-a2d0-7c1e52880595}</WebResourceId>
+  <Name>vn_/icons/opportunity-lines.svg</Name>
+  <DisplayName>Opportunity Lines icon</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.1</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/vn_iconsopportunity-linessvg8F61B3DC-07FF-F111-A2D0-7C1E52880595</FileName>
+</WebResource>

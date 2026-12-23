@@ -190,11 +190,13 @@ Editable Opportunity fields: Decision-Maker, Need, Next Step, Proposal Summary, 
 
 ### PL03 `ActivityHistoryPlugin`
 
-Task and Phone Call:
+Task, Phone Call and Email (Email since 23 Dec 2026):
 - Completed or cancelled activities are frozen (CRM015).
 - Regarding must be a Lead, Opportunity, Account or Contact (CRM016).
 - Start date must be on or before the due date.
-- A Phone Call needs a due date, a From and a To.
+- A Phone Call needs a due date, a From and a To. If one side is empty and the call is about a Lead, the Phone Number on the call, or else the Lead's phone, is filled in (`LeadPartyService`).
+- Email: saving, completing or sending an outgoing email with a Do Not Contact Contact in To, Cc or Bcc is refused, also when the address is typed (CRM020, `DoNotContactService`). It needs a recipient before it is sent (CRM016); an email about a Lead gets the Lead's address when To is empty. Platform delivery updates on a queued or sent email are allowed.
+- **Automatic Mark Contacted** (`LeadContactService`, an extension of BR02): completing a Phone Call or marking an outgoing Email as Sent moves the regarding New Lead to Contacted in the same transaction, as the acting user. PreOperation refuses the completion with CRM001 when Next Step or Next Follow-up Date is missing. Tasks, received emails and queued emails (Pending Send) don't count. If the user can't edit the Lead, the activity completes and the Lead stays New.
 - The automation key of a generated Task is protected.
 
 ---
@@ -229,7 +231,7 @@ Every message ends with `(Correlation: <guid>)`. Search the plug-in trace log fo
 
 ## Registrations
 
-### Steps (50, all synchronous, named `VNEXT PL0x …`)
+### Steps (60, all synchronous, named `VNEXT PL0x …`)
 
 | Plug-in | Table | Messages | Stage |
 |---|---|---|---|
@@ -240,7 +242,9 @@ Every message ends with `(Correlation: <guid>)`. Search the plug-in trace log fo
 | MasterDataValidationPlugin | account, contact | Create, Update, SetState, SetStateDynamicEntity | PreOperation |
 | MasterDataValidationPlugin | account | Delete | PreValidation |
 | MasterDataValidationPlugin | vn_product | Create, Update, Delete | PreOperation |
-| ActivityHistoryPlugin | task, phonecall | Create, Update, Delete, SetState, SetStateDynamicEntity | PreOperation |
+| ActivityHistoryPlugin | task, phonecall, email | Create, Update, Delete, SetState, SetStateDynamicEntity | PreOperation |
+| ActivityHistoryPlugin | email | Send | PreOperation |
+| ActivityHistoryPlugin | phonecall, email | SetState, SetStateDynamicEntity | PostOperation |
 
 Custom API plug-ins are attached through the API's Plugin Type, not through steps.
 

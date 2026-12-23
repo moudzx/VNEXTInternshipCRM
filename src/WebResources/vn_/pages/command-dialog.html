@@ -93,6 +93,12 @@
       });
     });
   }
+  function loadAll(path, rows) {
+    return request("GET", path).then(function (r) {
+      var all = (rows || []).concat(r.value), next = r["@odata.nextLink"];
+      return next ? loadAll(next.split("/api/data/v9.2/")[1], all) : all;
+    });
+  }
   function version(set, id) { return request("GET", set + "(" + id + ")?$select=versionnumber").then(function (r) { return String(r.versionnumber); }); }
   function action(set, id, name, body) { return request("POST", set + "(" + id + ")/Microsoft.Dynamics.CRM." + name, body); }
 
@@ -122,26 +128,25 @@
         form.appendChild(el('<div class="field"><label for="oppName">Opportunity name<span class="req">*</span></label><input id="oppName" maxlength="200" value="' + esc(name.slice(0, 200)) + '"></div>'));
         form.appendChild(el('<div class="field"><label for="closeDate">Expected close date<span class="req">*</span></label><input id="closeDate" type="date" min="' + todayIso() + '" value="' + todayIso(30) + '"></div>'));
         form.appendChild(el('<div class="field"><label>Customer</label><div class="choice"><label><input type="radio" name="cust" value="new" checked> New Account and Contact from the Lead</label><label><input type="radio" name="cust" value="existing"> Existing Account</label></div></div>'));
-        form.appendChild(el('<div id="existing" class="hidden"><div class="field"><label for="acctSearch">Search Accounts</label><input id="acctSearch" placeholder="Type at least 2 letters of the Account name"><select id="acct" size="5" style="margin-top:6px"></select></div><div class="field"><label for="contact">Contact</label><select id="contact"><option value="">New Contact from the Lead</option></select><div class="hint">Pick an existing Contact of this Account, or leave it to create one from the Lead.</div></div></div>'));
+        form.appendChild(el('<div id="existing" class="hidden"><div class="field"><label for="acct">Account<span class="req">*</span></label><select id="acct"><option value="">Loading…</option></select></div><div class="field"><label for="contact">Contact</label><select id="contact"><option value="">New Contact from the Lead</option></select><div class="hint">Pick an existing Contact of this Account, or leave it to create one from the Lead.</div></div></div>'));
         Array.prototype.forEach.call(document.getElementsByName("cust"), function (r) {
           r.addEventListener("change", function () { $("existing").classList.toggle("hidden", r.value !== "existing" || !r.checked); });
         });
-        var timer;
-        $("acctSearch").addEventListener("input", function () {
-          clearTimeout(timer);
-          var q = this.value.trim();
-          timer = setTimeout(function () {
-            if (q.length < 2) { $("acct").innerHTML = ""; return; }
-            request("GET", "accounts?$select=name&$filter=statecode eq 0 and contains(name,'" + q.replace(/'/g, "''") + "')&$orderby=name&$top=20").then(function (r) {
-              $("acct").innerHTML = r.value.map(function (a) { return '<option value="' + a.accountid + '">' + esc(a.name) + "</option>"; }).join("") || '<option disabled>No active Accounts found</option>';
-            }).catch(function (e) { showError(e.message); });
-          }, 250);
-        });
+        loadAll("accounts?$select=name,createdon,_ownerid_value&$filter=statecode eq 0&$orderby=name,createdon").then(function (rows) {
+          var count = {};
+          rows.forEach(function (a) { count[a.name] = (count[a.name] || 0) + 1; });
+          $("acct").innerHTML = '<option value="">' + (rows.length ? "Choose an Account" : "No active Accounts found") + "</option>" + rows.map(function (a) {
+            // Accounts can share a name: tell them apart by owner and creation time.
+            var extra = count[a.name] > 1 ? " · " + (a["_ownerid_value@OData.Community.Display.V1.FormattedValue"] || "") + ", created " + new Date(a.createdon).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "";
+            return '<option value="' + a.accountid + '">' + esc(a.name + extra) + "</option>";
+          }).join("");
+        }).catch(function (e) { $("acct").innerHTML = '<option value="">Accounts could not be loaded</option>'; showError(e.message); });
         $("acct").addEventListener("change", function () {
           var id = this.value;
           $("contact").innerHTML = '<option value="">New Contact from the Lead</option>';
           if (!id) return;
           request("GET", "contacts?$select=fullname,emailaddress1&$filter=statecode eq 0 and _parentcustomerid_value eq " + id + "&$orderby=fullname&$top=50").then(function (r) {
+            if ($("acct").value !== id) return; // another Account was picked meanwhile
             r.value.forEach(function (c) { $("contact").appendChild(el('<option value="' + c.contactid + '">' + esc(c.fullname) + (c.emailaddress1 ? " (" + esc(c.emailaddress1) + ")" : "") + "</option>")); });
           });
         });

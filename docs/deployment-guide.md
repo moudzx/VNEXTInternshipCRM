@@ -10,7 +10,7 @@
 | App | VNEXT CRM |
 | Plug-in assembly | `VNEXTInternshipCRM.Plugins`, AssemblyVersion **1.0.0.0**, signed, sandbox |
 | Custom APIs | `vn_QualifyLead`, `vn_TransitionOpportunity`, `vn_EditOpportunityLine` |
-| Steps | 50 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
+| Steps | 60 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
 | Environment variables | `vn_InternalWriterUserId`, `vn_ApprovalAmount` (50000), `vn_ApprovalDiscount` (10), `vn_MaxDiscount` (30), `vn_StaleDays` (14), `vn_EscalationDays` (7) |
 | Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/scripts/opportunity-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
 | Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
@@ -147,3 +147,8 @@ git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 | 2026-12-22 | Lead **Disqualify** button and dialog (BR07); Deactivate/Activate hidden on Lead form and grid; all VNEXT form commands pass PrimaryControl; Advance Stage and Mark Lost icons restored | Claude |
 | 2026-12-23 | Assembly file 1.0.4.0: PL02 Disqualify stamp fix (`IsPlatformColumn`, EntityMoniker in `ProtectedOperationScope`) | M. Mostafa, Claude |
 | 2026-12-23 | Opportunity form script `vn_/scripts/opportunity-form.js`: Closed Amount hidden on Lost deals | Claude |
+| 2026-12-23 | Site map: built-in Home, Recent and Pinned links off; Welcome page header buttons removed | Claude |
+| 2026-12-23 | Qualify dialog: existing Account chosen from a dropdown | Claude |
+| 2026-12-23 | Multi-line fields set to 4 rows on six forms (Lead, Opportunity, Approval Request, Product, Task and Phone Call quick create) | Claude |
+| 2026-12-23 | Table icons on the five VNEXT tables | Claude |
+| 2026-12-23 | Assembly file 1.0.6.0: Email in PL03, automatic Mark Contacted, Do Not Contact check, Lead as participant; 10 new steps; Mark as Sent button; Call To optional on the form | M. Mostafa, Claude |

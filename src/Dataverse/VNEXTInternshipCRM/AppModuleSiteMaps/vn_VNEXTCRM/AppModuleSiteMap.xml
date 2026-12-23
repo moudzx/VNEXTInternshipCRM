@@ -2,9 +2,9 @@
 <AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SiteMapUniqueName>vn_VNEXTCRM</SiteMapUniqueName>
   <EnableCollapsibleGroups>False</EnableCollapsibleGroups>
-  <ShowHome>True</ShowHome>
-  <ShowPinned>True</ShowPinned>
-  <ShowRecents>True</ShowRecents>
+  <ShowHome>False</ShowHome>
+  <ShowPinned>False</ShowPinned>
+  <ShowRecents>False</ShowRecents>
   <SiteMap IntroducedVersion="7.0.0.0">
     <Area Id="area_fc950e71" ResourceId="SitemapDesigner.NewTitle" DescriptionResourceId="SitemapDesigner.NewTitle" ShowGroups="true" IntroducedVersion="7.0.0.0">
       <Titles>
@@ -56,6 +56,7 @@
         </Titles>
         <SubArea Id="subarea_a1b299dd" Icon="$webresource:vn_/icons/tasks.svg" VectorIcon="$webresource:vn_/icons/tasks.svg" Entity="task" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
         <SubArea Id="subarea_75d2bb79" Icon="$webresource:vn_/icons/phone-calls.svg" VectorIcon="$webresource:vn_/icons/phone-calls.svg" Entity="phonecall" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
+        <SubArea Id="subarea_emails01" Icon="$webresource:vn_/icons/emails.svg" VectorIcon="$webresource:vn_/icons/emails.svg" Entity="email" Client="All,Outlook,OutlookLaptopClient,OutlookWorkstationClient,Web" AvailableOffline="true" PassParams="false" Sku="All,OnPremise,Live,SPLA" />
       </Group>
       <Group Id="group_84c4edb8" ResourceId="SitemapDesigner.NewGroup" DescriptionResourceId="SitemapDesigner.NewGroup" IntroducedVersion="7.0.0.0" IsProfile="false" ToolTipResourseId="SitemapDesigner.Unknown">
         <Titles>

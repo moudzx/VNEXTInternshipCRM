@@ -127,21 +127,27 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{d37af973-f715-4527-b3c0-e1bccc1920c6}" locklevel="0" colspan="2" rowspan="1" labelid="{40edb041-1ccd-4275-ae52-0f487e5ecd56}">
+                      <cell id="{d37af973-f715-4527-b3c0-e1bccc1920c6}" locklevel="0" colspan="2" rowspan="4" labelid="{40edb041-1ccd-4275-ae52-0f487e5ecd56}">
                         <labels>
                           <label description="Need" languagecode="1033" />
                         </labels>
                         <control id="vn_need" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_need" disabled="false" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                     <row>
-                      <cell id="{c3cbc521-944d-4f41-9de6-5633ef969247}" showlabel="true" locklevel="0" colspan="2" labelid="{e3e53565-6228-4039-b3d0-390903c4fbc9}">
+                      <cell rowspan="4" id="{c3cbc521-944d-4f41-9de6-5633ef969247}" showlabel="true" locklevel="0" colspan="2" labelid="{e3e53565-6228-4039-b3d0-390903c4fbc9}">
                         <labels>
                           <label description="Proposal Summary" languagecode="1033" />
                         </labels>
                         <control id="vn_proposalsummary" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_proposalsummary" disabled="false" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
                 <section id="{f23750f7-687a-4531-a7c2-6a6d317fece0}" name="section_progress" showbar="false" IsUserDefined="0" showlabel="true" columns="11" labelid="{11b0844c-4ffa-4adf-9e32-b6802b6b8302}">
@@ -331,13 +337,16 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{a89fbdd8-cae5-4fc5-a733-e51771571837}" showlabel="true" locklevel="0" colspan="2" labelid="{78eec707-6b8a-4be2-8ed6-874f9fbd7ad9}">
+                      <cell rowspan="4" id="{a89fbdd8-cae5-4fc5-a733-e51771571837}" showlabel="true" locklevel="0" colspan="2" labelid="{78eec707-6b8a-4be2-8ed6-874f9fbd7ad9}">
                         <labels>
                           <label description="Close Comments" languagecode="1033" />
                         </labels>
                         <control id="vn_closecomments" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_closecomments" disabled="true" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
               </sections>

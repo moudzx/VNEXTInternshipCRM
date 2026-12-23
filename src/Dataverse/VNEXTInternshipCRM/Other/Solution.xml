@@ -83,6 +83,7 @@
       <RootComponent type="1" schemaName="account" behavior="1" />
       <RootComponent type="1" schemaName="activitypointer" behavior="2" />
       <RootComponent type="1" schemaName="contact" behavior="1" />
+      <RootComponent type="1" schemaName="email" behavior="1" />
       <RootComponent type="1" schemaName="phonecall" behavior="1" />
       <RootComponent type="1" schemaName="systemuser" behavior="1" />
       <RootComponent type="1" schemaName="task" behavior="1" />
@@ -105,11 +106,13 @@
       <RootComponent type="61" schemaName="vn_/icons/app-logo.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/approval-requests.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/contacts.svg" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/icons/emails.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/header-logo.png" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/home.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/leads.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/manager-overview.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/opportunities.svg" behavior="0" />
+      <RootComponent type="61" schemaName="vn_/icons/opportunity-lines.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/phone-calls.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/products.svg" behavior="0" />
       <RootComponent type="61" schemaName="vn_/icons/rep-workspace.svg" behavior="0" />
@@ -143,21 +146,30 @@
       <RootComponent type="92" id="{19cf5430-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{1c033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{1ccf5430-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{1d87e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{1f033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{1fcf5430-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2087e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{22033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2387e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{25033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{262ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2687e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{28033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{292ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2987e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{2b033d24-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{2be53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{2c2ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2c87e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{2ee53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{2f2ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{2f87e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{31e53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{322ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{3287e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{34e53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{3587e0c3-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{37e53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{3ae53c2a-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{3b2ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
@@ -169,6 +181,7 @@
       <RootComponent type="92" id="{532ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{562ef63c-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{62294fea-84fd-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="92" id="{a066dcbd-0aff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="92" id="{e34e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{e64e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
       <RootComponent type="92" id="{e94e511d-0bfa-f111-a2d0-7ced8d420da8}" behavior="0" />
@@ -184,6 +197,10 @@
       <MissingDependency>
         <Required type="1" schemaName="activitypointer" displayName="ActivityPointer" parentSchemaName="" solution="EmailDescriptionBlobStore_XRM (1.8)" />
         <Dependent type="1" schemaName="activitypointer" displayName="ActivityPointer" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="email" displayName="Email" parentSchemaName="" solution="msdyn_TimelineExtended (9.0.26113.1006)" />
+        <Dependent type="1" schemaName="email" displayName="Email" />
       </MissingDependency>
       <MissingDependency>
         <Required type="1" schemaName="systemuser" displayName="SystemUser" parentSchemaName="" solution="msdyn_PowerAdminSettingsEmail (2.2.3602.2)" />
@@ -300,10 +317,6 @@
         <Dependent type="2" schemaName="telephone1" displayName="telephone1" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="2" schemaName="to" displayName="to" parentSchemaName="phonecall" solution="System (5.0)" />
-        <Dependent type="2" schemaName="to" displayName="to" />
-      </MissingDependency>
-      <MissingDependency>
         <Required type="2" schemaName="websiteurl" displayName="websiteurl" parentSchemaName="account" solution="System (5.0)" />
         <Dependent type="2" schemaName="websiteurl" displayName="websiteurl" />
       </MissingDependency>
@@ -338,10 +351,34 @@
         <Dependent type="60" displayName="Account" parentDisplayName="Account" id="{8448b78f-8f42-454e-8e2a-f8196b0419af}" />
       </MissingDependency>
       <MissingDependency>
+        <Required type="60" displayName="Task quick create form." parentDisplayName="Task" solution="msdynce_Activities (9.0.1.2033)" id="{a1c8a6dc-8804-4019-9c78-7dbe86560ea1}">
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
+        </Required>
+        <Dependent type="60" displayName="Task quick create form." parentDisplayName="Task" id="{a1c8a6dc-8804-4019-9c78-7dbe86560ea1}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="60" displayName="Phone call quick create form." parentDisplayName="Phone Call" solution="msdynce_Activities (9.0.1.2033)" id="{a80fb36c-353f-4310-a4cb-b8fa47d58b9b}">
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
+        </Required>
+        <Dependent type="60" displayName="Phone call quick create form." parentDisplayName="Phone Call" id="{a80fb36c-353f-4310-a4cb-b8fa47d58b9b}" />
+      </MissingDependency>
+      <MissingDependency>
         <Required type="60" displayName="Phone Call" parentDisplayName="Phone Call" solution="msdynce_Activities (9.0.1.2033)" id="{a91390a5-99bb-4d10-9eee-3a5c87f841f1}">
           <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
         </Required>
         <Dependent type="60" displayName="Phone Call" parentDisplayName="Phone Call" id="{a91390a5-99bb-4d10-9eee-3a5c87f841f1}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="61" schemaName="Activities/SystemLibraries/PhoneCall_main_system_library.js" displayName="Activities/SystemLibraries/PhoneCall_main_system_library.js" solution="msdynce_Activities (9.0.1.2033)">
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
+        </Required>
+        <Dependent type="60" displayName="Phone Call" parentDisplayName="Phone Call" id="{a91390a5-99bb-4d10-9eee-3a5c87f841f1}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="61" schemaName="Activities/SystemLibraries/Task_main_system_library.js" displayName="Activities/SystemLibraries/Task_main_system_library.js" solution="msdynce_Activities (9.0.1.2033)">
+          <package appName="msdynce_Activities" version="9.0.26113.261124006">msdynce_EnableUCIByDefault (9.0.26113.261124006)</package>
+        </Required>
+        <Dependent type="60" displayName="Task" parentDisplayName="Task" id="{16654191-19ad-48ca-9e46-c4b4fbdad76f}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="61" schemaName="AppCommon/Contact/Contact_main_system_library.js" displayName="AppCommon/Contact/Contact_main_system_library.js" solution="msdynce_AppCommon (9.0.4.0066)">

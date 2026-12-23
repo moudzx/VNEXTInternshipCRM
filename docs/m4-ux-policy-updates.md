@@ -1,4 +1,4 @@
-# M4: UX, Policy and Platform Updates (21–22 December 2026)
+# M4: UX, Policy and Platform Updates (21–23 December 2026)
 
 Changes made after M4 Part 1, mostly to close gaps found in a review against the BRD/SRS. Each item says what changed, why, and how it was checked.
 
@@ -79,9 +79,12 @@ Stage IDs are unchanged (they are hard-coded in `BusinessProcessFlowService`). O
 
 | Item | Change |
 |---|---|
-| Home page | New web resource `vn_/pages/welcome.html` (source `src/WebResources/vn_/pages/welcome.html`): personal header with role badges, live counts from V02/V10/V11/V05, quick actions, a six-step tutorial, tips, error code help and a manager-only section. Policy numbers are read live from the environment variables. Read-only. |
-| Site map | New groups **Home** (Welcome) and **Dashboards** (Rep Workspace, Manager Overview) at the top; icons `vn_/icons/home.svg`, `rep-workspace.svg`, `manager-overview.svg`. |
+| Home page | New web resource `vn_/pages/welcome.html` (source `src/WebResources/vn_/pages/welcome.html`): personal header with role badges, live counts from V02/V10/V11/V05, a six-step tutorial, tips, error code help and a manager-only section. Policy numbers are read live from the environment variables. Read-only. |
+| Site map | New groups **Home** (Welcome) and **Dashboards** (Rep Workspace, Manager Overview) at the top; icons `vn_/icons/home.svg`, `rep-workspace.svg`, `manager-overview.svg`. The built-in Home, Recent and Pinned links are off (23 Dec: `showhome`, `showrecents`, `showpinned` = false on the site map). The app still opens on Welcome because it is the first item. |
 | Account / Contact forms | The app now lists only the **Account** and **Contact** main forms (the ones with `vn_accounttype` / `vn_preferredmethod`), their card forms and the embedded quick view. Portal and other forms are no longer offered. Quick Create is not included (Contact Quick Create lacks the required preferred method). |
+| Qualify dialog: Account | Existing Account is a dropdown of all active Accounts the user can read (A to Z), instead of a type-to-search box (23 Dec). Accounts sharing a name also show owner and creation time. |
+| Table icons | `IconVectorName` set (23 Dec) on Lead, Opportunity, Opportunity Line (new `vn_/icons/opportunity-lines.svg`), Approval Request and Product. They show in lookups on forms, search and recent items. The model-driven form header has no table icon. |
+| Multi-line fields | 4 rows tall (`rowspan="4"`, 23 Dec): Lead Need and Disqualification Comments; Opportunity Need, Proposal Summary and Close Comments; Approval Request Response Comments; Product Description; Description on the Task and Phone Call quick create forms (Microsoft forms, now customized in this solution). Account (3) and Contact, Task and Phone Call main forms (5) were already tall enough. |
 | Do Not Contact banner | New script `vn_/scripts/contact-form.js` on the Contact form: a warning banner while `vn_donotcontact` is Yes, updated on change. Presentation only. |
 | Opportunity form labels | The 14 tab and section labels were empty in the form XML (the designer showed "[Label blank]"); filled with the names the app already showed. |
 
@@ -133,12 +136,28 @@ A Disqualify button replaces the clumsy route "fill the Outcome tab, save, then 
 
 A Lost Opportunity always stores Closed Amount 0.00. That's correct for reporting, but on the form it only adds noise. New web resource `vn_/scripts/opportunity-form.js` (`VNEXT.OpportunityForm.onLoad`, registered on the Opportunity "Information" form's OnLoad) hides the Closed Amount field when Status Reason is Lost. It runs again after every data load, so the field also disappears right after Mark Lost refreshes the form. Won deals still show the amount. This only changes the form: the value is stored as before and still appears in views such as V09 and in reports.
 
-## 13. Open items
+## 13. Email and automatic Mark Contacted
+
+Requested on 23 December; it goes beyond the SRS, where Mark Contacted (BR02) is a manual step and activities are Tasks and Phone Calls. The manual way still works. Rules: [m3-server-logic.md, PL03](m3-server-logic.md).
+
+| Item | Detail |
+|---|---|
+| Email in the app | The native Email table is in the solution and the menu (Work > Email Messages, icon `vn_/icons/emails.svg`), and in the Lead Timeline. |
+| Mark as Sent | New button `vn_MarkEmailSent` on the Email form (`VN.Commands.markEmailSent`). It logs an email sent outside the app (status Sent). Microsoft's form has no other way to complete an email by hand. |
+| Automatic Contacted | Completed Phone Call or sent Email, regarding a New Lead. Next Step and Next Follow-up Date must be filled in first. |
+| Call To | No longer mandatory on the Phone Call form, because a Lead can't be picked there. The server fills it in for Leads and still requires it otherwise. |
+| Tested | As administrator and as Rep A1: planned call, draft, task (stay New); completed call, sent email (Contacted); missing Next Step; Do Not Contact in To, Cc and typed; reopening and deleting a sent email. Call and email also tested through the app's forms. |
+
+**The built-in Send button is not ready for use.** No mailbox is approved or tested, so a sent email would stay in Pending Send. Real sending needs an Exchange mailbox per user, enabled in the Power Platform admin center, and the setting that allows unresolved recipients.
+
+## 14. Open items
 
 | Item | Notes |
 |---|---|
+| Email sending | Mailboxes and the unresolved-recipient setting, see section 13. |
+| Auto-contacted test Leads | Five Leads named "TEST auto contacted …" can be disqualified. |
+| Lead Topic | Required on the form only; three test Leads from 17 December have none. |
 | Approval Submit / Cancel commands | Missing from the Opportunity form. The SRS wants them visible but disabled with an "available in M5" message until EXT13 exists. |
 | Test records | Account "TEST – delete guard check" and Contact "Test DeleteGuard" from the delete-guard test can be deleted (Contact first). |
 | Rep journey | Sign in as Rep A1 to confirm Manager Overview and the manager section of the Welcome page are hidden. |
 | Approval supersede by the new writer | Can only be tested once EXT13 creates approval requests (M5). |
-| Mark Contacted button | Optional: the same pattern as Disqualify for New → Contacted (Next Step required). |

@@ -25,12 +25,9 @@
   .hero p{margin:0;opacity:.9}
   .badges{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
   .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 10px;font-size:12px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
   .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
   .btn-primary{background:var(--orange);color:#2B1500}
   .btn-primary:hover{background:#F59B42}
-  .btn-ghost{background:transparent;color:var(--white);border-color:rgba(255,255,255,.5)}
-  .btn-ghost:hover{background:rgba(255,255,255,.12)}
   .btn:focus-visible,.tile:focus-visible,.step-head:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
   /* tiles */
   h2{font-size:18px;font-weight:600;margin:28px 0 12px;color:var(--purple-dark)}
@@ -85,11 +82,6 @@
       <p id="today">Your sales workspace: leads, deals, activities and approvals in one place.</p>
       <div class="badges" id="roles"></div>
     </div>
-    <div class="actions">
-      <button class="btn btn-primary" data-open="newlead" type="button">+ New Lead</button>
-      <button class="btn btn-ghost" data-open="repdash" type="button">Rep Workspace</button>
-      <button class="btn btn-ghost mgr-inline" data-open="mgrdash" type="button" hidden>Manager Overview</button>
-    </div>
   </section>
 
   <h2>Your work today</h2>
@@ -111,8 +103,8 @@
           <button class="step-head" type="button"><span class="step-no">1</span><span class="step-title">Capture and follow up a Lead</span><span class="step-tag">Sales → Leads</span><span class="chev">›</span></button>
           <div class="step-body">
             <ul>
-              <li>Click <span class="cmd">+ New Lead</span> and fill in the topic, source, contact details and a <b>Next Follow-up</b> date.</li>
-              <li>After each call or email, update the <b>Status Reason</b> and move the next follow-up forward. Log the call with the <b>Timeline</b> (<span class="cmd">+</span> → Phone Call or Task).</li>
+              <li>Open <b>Leads</b>, click <span class="cmd">+ New</span> and fill in the topic, source, contact details and a <b>Next Follow-up</b> date.</li>
+              <li>Log each call or email in the <b>Timeline</b> (<span class="cmd">+</span> → Phone Call or Email). When you complete it, a New Lead becomes <b>Contacted</b> by itself; fill in the <b>Next Step</b> first. Then move the next follow-up forward.</li>
               <li>Leads due today or earlier appear in <b>My Leads Due</b> and on your Rep Workspace.</li>
               <li>Not a fit? Disqualify it with a reason instead of deleting it, so the history is kept.</li>
             </ul>
@@ -233,7 +225,6 @@
   function open(key) {
     var X = xrm();
     if (!X) return;
-    if (key === "newlead") { X.Navigation.openForm({ entityName: "vn_lead" }); return; }
     if (DASHBOARDS[key]) { X.Navigation.navigateTo({ pageType: "dashboard", dashboardId: DASHBOARDS[key] }); return; }
     // Activity views live on Rep Workspace (the Activities list has its own view picker).
     if (key === "actstoday" || key === "actsoverdue") { X.Navigation.navigateTo({ pageType: "dashboard", dashboardId: DASHBOARDS.repdash }); return; }
@@ -295,10 +286,7 @@
     var box = document.getElementById("roles");
     shown.forEach(function (n) { var s = document.createElement("span"); s.className = "badge"; s.textContent = n; box.appendChild(s); });
     var isManager = names.some(function (n) { return MANAGER_ROLES.indexOf(n) !== -1; });
-    if (isManager) {
-      document.body.classList.add("show-mgr");
-      document.querySelectorAll(".mgr-inline").forEach(function (b) { b.hidden = false; });
-    }
+    if (isManager) document.body.classList.add("show-mgr");
   }
 
   document.addEventListener("click", function (e) {

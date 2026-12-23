@@ -1,0 +1,124 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{a80fb36c-353f-4310-a4cb-b8fa47d58b9b}</formid>
+    <IntroducedVersion>9.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="PhoneCall_Tab_1" id="{ddbec6c0-c9d7-49b0-b066-37452cc224d0}" showlabel="false" ordinalvalue="0">
+          <columns>
+            <column width="33%" id="0">
+              <sections>
+                <section name="PhoneCall_Description" id="{d31b733c-2d1b-020b-4335-ea510c673378}" columns="1" showlabel="true" showbar="false" IsUserDefined="0" ordinalvalue="0">
+                  <rows>
+                    <row>
+                      <cell id="{b721cae8-b39c-4bb9-989f-3fd40130a2c0}" ordinalvalue="10000">
+                        <labels>
+                          <label description="Owner" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c75d0ed5-b39c-4678-a94b-1382258ea55e}" ordinalvalue="10001">
+                        <labels>
+                          <label description="Subject" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{405658c7-633b-44f6-91ba-038b9baf4a41}" ordinalvalue="10002">
+                        <labels>
+                          <label description="Call From" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{efa00b37-8e3e-4229-8331-47dc1f3615be}" ordinalvalue="10003">
+                        <labels>
+                          <label description="Call To" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0729f3f9-8ce3-43b2-8e3c-067927071477}" ordinalvalue="10004">
+                        <labels>
+                          <label description="Direction" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="33%" id="1">
+              <sections>
+                <section name="PhoneCall_Description_2" id="{d31b733c-2d1b-020b-4335-ea510c673377}" columns="1" showlabel="true" showbar="false" IsUserDefined="0" ordinalvalue="0">
+                  <rows>
+                    <row>
+                      <cell id="{6965d7bf-c0ea-4bbb-90ad-7f3415df1bab}" ordinalvalue="10000">
+                        <labels>
+                          <label description="Phone Number" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell rowspan="4" id="{f481f1a2-6111-40c9-8eca-ff477666b75a}" ordinalvalue="10001" solutionaction="Modified">
+                        <labels>
+                          <label description="Description" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7474f28a-c24c-44a6-bd4e-b648d5d1acab}" ordinalvalue="10002">
+                        <labels>
+                          <label description="Duration" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="33%" id="2">
+              <sections>
+                <section name="PhoneCall_Description_3" id="{d31b733c-2d1b-020b-4335-ea510c673376}" columns="1" showlabel="true" showbar="false" IsUserDefined="0" ordinalvalue="0">
+                  <rows>
+                    <row>
+                      <cell id="{a74f621f-b15c-4ffa-890f-6a20e9746998}" ordinalvalue="10000">
+                        <labels>
+                          <label description="Due" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{850991fd-30c2-4098-a369-aa6ec7cee7cb}" ordinalvalue="10001">
+                        <labels>
+                          <label description="Priority" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{196075AD-03CE-4F20-A982-02C8DB06769B}" ordinalvalue="10002">
+                        <labels>
+                          <label description="Regarding" languagecode="1033" solutionaction="Modified" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <LocalizedNames>
+      <LocalizedName description="Phone call quick create form." languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Phone call quick create form." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

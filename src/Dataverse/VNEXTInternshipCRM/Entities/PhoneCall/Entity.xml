@@ -415,11 +415,11 @@
             <Description description="Type a short description about the objective or primary topic of the phone call." languagecode="1033" />
           </Descriptions>
         </attribute>
-        <attribute PhysicalName="to" unmodified="1">
+        <attribute PhysicalName="to">
           <Type>partylist</Type>
           <Name>to</Name>
           <LogicalName>to</LogicalName>
-          <RequiredLevel>required</RequiredLevel>
+          <RequiredLevel>none</RequiredLevel>
           <DisplayMask>ValidForForm|ValidForGrid</DisplayMask>
           <ImeMode>auto</ImeMode>
           <ValidForUpdateApi>1</ValidForUpdateApi>

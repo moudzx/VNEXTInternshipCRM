@@ -1,0 +1,41 @@
+<appaction uniquename="vn_MarkEmailSent">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Mark as Sent">
+    <label description="Mark as Sent" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Mark as Sent">
+    <label description="Mark as Sent" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Log an email you already sent outside the app, for example from Outlook.">
+    <label description="Log an email you already sent outside the app, for example from Outlook." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Mark as Sent">
+    <label description="Mark as Sent" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>email</logicalname>
+  </contextentity>
+  <contextvalue>email</contextvalue>
+  <fonticon>$clientsvg:Accept</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_MarkEmailSent</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.markEmailSent</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>20.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

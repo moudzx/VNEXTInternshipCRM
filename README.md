@@ -37,10 +37,10 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md]
 
 | Area | Components |
 |---|---|
-| Data model (M1) | Lead, Account, Contact, Product, Opportunity, Opportunity Line, Approval Request, Task / Phone Call; choices, keys, money and date behaviors |
+| Data model (M1) | Lead, Account, Contact, Product, Opportunity, Opportunity Line, Approval Request, Task / Phone Call / Email; choices, keys, money and date behaviors |
 | Security (M2) | Sales Representative, Sales Manager and Sales Administrator roles; business units Sales A / Sales B |
 | App and UX | VNEXT CRM app with a Welcome home page and tutorial, Rep Workspace and Manager Overview dashboards (manager-only), site map icons, header logo and theme, forms, the 13 SRS views, Do Not Contact banner on Contact, Lead **Disqualify** button (Deactivate/Activate hidden), Closed Amount hidden on Lost deals |
-| Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03 (50 steps), least-privilege internal writer for BPF and approval records |
+| Server logic (M3) | `vn_QualifyLead` (EXT10), `vn_TransitionOpportunity` (EXT11), `vn_EditOpportunityLine` (EXT12), guards PL01–PL03 (60 steps), automatic Mark Contacted after a completed Phone Call or sent Email, least-privilege internal writer for BPF and approval records |
 | Policy | Environment variables `vn_ApprovalAmount`, `vn_ApprovalDiscount`, `vn_MaxDiscount`, `vn_StaleDays`, `vn_EscalationDays`; every money limit is compared in the base currency (USD) |
 | Command buttons (M3) | Qualify, Advance Stage, Mark Won, Mark Lost, Add Line, Remove Line, with input dialogs (`src/WebResources/`) |
 | Deal Health PCF (M4) | `VNEXT.DealHealthPanel` at the top of the Opportunity form: Healthy / At Risk / Closed / Data unavailable, with reasons and source dates (`src/PCF/`) |

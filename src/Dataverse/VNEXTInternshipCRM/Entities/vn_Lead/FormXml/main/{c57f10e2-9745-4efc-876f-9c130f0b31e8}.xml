@@ -125,13 +125,15 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{9c3e22c4-01d3-450c-bc23-3fb9244bbdb4}" locklevel="0" colspan="2" rowspan="2">
+                      <cell id="{9c3e22c4-01d3-450c-bc23-3fb9244bbdb4}" locklevel="0" colspan="2" rowspan="4">
                         <labels>
                           <label description="Need" languagecode="1033" />
                         </labels>
                         <control id="vn_need" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_need" disabled="false" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
                     <row />
                   </rows>
                 </section>
@@ -207,13 +209,16 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{471f9db2-46f9-430c-96a8-329cd5a852ea}" locklevel="0" colspan="2" rowspan="1">
+                      <cell id="{471f9db2-46f9-430c-96a8-329cd5a852ea}" locklevel="0" colspan="2" rowspan="4">
                         <labels>
                           <label description="Disqualification Comments" languagecode="1033" />
                         </labels>
                         <control id="vn_disqualificationcomments" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="vn_disqualificationcomments" disabled="false" />
                       </cell>
                     </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
               </sections>

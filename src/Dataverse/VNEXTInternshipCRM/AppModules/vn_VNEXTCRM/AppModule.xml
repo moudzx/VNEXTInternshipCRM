@@ -12,6 +12,7 @@
   <AppModuleComponents>
     <AppModuleComponent type="1" schemaName="account" />
     <AppModuleComponent type="1" schemaName="contact" />
+    <AppModuleComponent type="1" schemaName="entity" />
     <AppModuleComponent type="1" schemaName="phonecall" />
     <AppModuleComponent type="1" schemaName="task" />
     <AppModuleComponent type="1" schemaName="vn_approvalrequest" />
