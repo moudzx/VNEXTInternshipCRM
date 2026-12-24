@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="RequestId">
+  <description default="The approval request.">
+    <label description="The approval request." languagecode="1033" />
+  </description>
+  <displayname default="RequestId">
+    <label description="RequestId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>RequestId</name>
+  <type>12</type>
+</customapiresponseproperty>

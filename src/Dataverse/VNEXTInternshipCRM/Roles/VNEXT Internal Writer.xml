@@ -4,6 +4,8 @@
   <IsAutoAssigned>0</IsAutoAssigned>
   <Description>SR03 scoped internal writer: Approval Request C/R/W/Append/AppendTo/Assign, Opportunity BPF instance C/R/W/Append/AppendTo, Opportunity R/W/Append/AppendTo (pointer + parent coordination), read Process/Process Stage/User. No Delete, Share, import or customization.</Description>
   <RolePrivileges>
+    <RolePrivilege name="prvAppendToTransactionCurrency" level="Global" />
+    <RolePrivilege name="prvAppendToUser" level="Global" />
     <RolePrivilege name="prvAppendTovn_ApprovalRequest" level="Global" />
     <RolePrivilege name="prvAppendTovn_Opportunity" level="Global" />
     <RolePrivilege name="prvAppendTovn_opportunitysalesprocess" level="Global" />
@@ -22,6 +24,7 @@
     <RolePrivilege name="prvReadSdkMessageProcessingStepImage" level="Global" />
     <RolePrivilege name="prvReadSharePointData" level="Global" />
     <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvReadTransactionCurrency" level="Global" />
     <RolePrivilege name="prvReadUser" level="Global" />
     <RolePrivilege name="prvReadvn_ApprovalRequest" level="Global" />
     <RolePrivilege name="prvReadvn_Opportunity" level="Global" />

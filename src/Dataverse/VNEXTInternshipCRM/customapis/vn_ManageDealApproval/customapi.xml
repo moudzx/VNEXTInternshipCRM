@@ -1,0 +1,20 @@
+<customapi uniquename="vn_ManageDealApproval">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>1</bindingtype>
+  <boundentitylogicalname>vn_opportunity</boundentitylogicalname>
+  <description default="EXT13 — Submit, RecordDecision or Cancel a deal approval with server-side routing and checks (BRD/SRS §7.4).">
+    <label description="EXT13 — Submit, RecordDecision or Cancel a deal approval with server-side routing and checks (BRD/SRS §7.4)." languagecode="1033" />
+  </description>
+  <displayname default="Manage Deal Approval">
+    <label description="Manage Deal Approval" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadvn_Opportunity</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>vn_ManageDealApproval</name>
+  <plugintypeid>
+    <plugintypeexportkey>8b3e123c-83ff-f111-a2d0-7c1e52880595</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

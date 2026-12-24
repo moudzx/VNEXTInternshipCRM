@@ -6,7 +6,7 @@
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>VNEXTInternshipCRM.Plugins.snk</AssemblyOriginatorKeyFile>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.6.0</FileVersion>
+    <FileVersion>1.0.7.0</FileVersion>
     <ProjectTypeGuids>{4C25E9B5-9FA6-436c-8E19-B395D2A65FAF};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
@@ -22,7 +22,7 @@
     <Version>$(FileVersion)</Version>
     <Authors>VNEXT Internship CRM</Authors>
     <Company>VNEXT Internship 2026</Company>
-    <Description>Server logic for the VNEXT Internship CRM: Custom APIs (Qualify Lead, Transition Opportunity, Edit Opportunity Line) and the guard plug-ins that enforce the sales business rules.</Description>
+    <Description>Server logic for the VNEXT Internship CRM: Custom APIs (Qualify Lead, Transition Opportunity, Edit Opportunity Line, Manage Deal Approval) and the guard plug-ins that enforce the sales business rules.</Description>
   </PropertyGroup>
 
   <ItemGroup>

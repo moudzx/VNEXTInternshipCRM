@@ -134,6 +134,9 @@ namespace VNEXTInternshipCRM.Plugins.Common.Constants
         /// <summary>systemuserid of the least-privilege internal writer (SR03).</summary>
         public const string InternalWriterUserId = "vn_InternalWriterUserId";
 
+        /// <summary>systemuserid of the flow account, the only caller allowed to record a decision (SR03).</summary>
+        public const string AutomationWorkerId = "vn_AutomationWorkerId";
+
         /// <summary>SRS policy values (read by PolicySettings).</summary>
         public const string ApprovalAmount = "vn_ApprovalAmount";
         public const string ApprovalDiscount = "vn_ApprovalDiscount";

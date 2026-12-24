@@ -1,0 +1,41 @@
+<appaction uniquename="vn_SubmitApproval">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Submit for approval">
+    <label description="Submit for approval" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Submit for Approval">
+    <label description="Submit for Approval" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Ask the deal owner's manager to approve this deal (Propose or Close stage).">
+    <label description="Ask the deal owner's manager to approve this deal (Propose or Close stage)." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Submit for approval">
+    <label description="Submit for approval" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_opportunity</logicalname>
+  </contextentity>
+  <contextvalue>vn_opportunity</contextvalue>
+  <fonticon>SendSelected</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_SubmitApproval</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.submitApproval</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>100101001.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

@@ -20,6 +20,9 @@
     <PluginType AssemblyQualifiedName="VNEXTInternshipCRM.Plugins.Opportunity.EditOpportunityLinePlugin, VNEXTInternshipCRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b02e1d50eca68fb2" PluginTypeId="54640fd5-0afa-f111-a2d0-7ced8d420da8" Name="VNEXTInternshipCRM.Plugins.Opportunity.EditOpportunityLinePlugin">
       <FriendlyName>EditOpportunityLinePlugin</FriendlyName>
     </PluginType>
+    <PluginType AssemblyQualifiedName="VNEXTInternshipCRM.Plugins.Opportunity.ManageDealApprovalPlugin, VNEXTInternshipCRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b02e1d50eca68fb2" PluginTypeId="8b3e123c-83ff-f111-a2d0-7c1e52880595" Name="VNEXTInternshipCRM.Plugins.Opportunity.ManageDealApprovalPlugin">
+      <FriendlyName>ManageDealApprovalPlugin</FriendlyName>
+    </PluginType>
     <PluginType AssemblyQualifiedName="VNEXTInternshipCRM.Plugins.Opportunity.TransitionOpportunityPlugin, VNEXTInternshipCRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b02e1d50eca68fb2" PluginTypeId="07af0756-8622-424d-8fbb-78b3da8963a0" Name="VNEXTInternshipCRM.Plugins.Opportunity.TransitionOpportunityPlugin">
       <FriendlyName>2eb733f1-0792-4483-8055-9724b1a415a8</FriendlyName>
     </PluginType>

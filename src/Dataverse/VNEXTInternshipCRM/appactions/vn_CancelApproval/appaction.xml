@@ -1,0 +1,41 @@
+<appaction uniquename="vn_CancelApproval">
+  <appmoduleid>
+    <uniquename>vn_VNEXTCRM</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Cancel approval request">
+    <label description="Cancel approval request" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Cancel Approval">
+    <label description="Cancel Approval" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Sales Administrators: cancel the request that is waiting for the manager.">
+    <label description="Sales Administrators: cancel the request that is waiting for the manager." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Cancel approval request">
+    <label description="Cancel approval request" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextentity>
+    <logicalname>vn_opportunity</logicalname>
+  </contextentity>
+  <contextvalue>vn_opportunity</contextvalue>
+  <fonticon>$clientsvg:RevertToDraft</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>vn_CancelApproval</name>
+  <onclickeventjavascriptfunctionname>VN.Commands.cancelApproval</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>717f58d4-0ffa-f111-a2d0-7ced8d420da8</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>100101002.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

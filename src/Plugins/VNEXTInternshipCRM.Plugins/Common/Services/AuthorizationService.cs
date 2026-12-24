@@ -42,6 +42,35 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
                 action, allowAdministrator: true);
         }
 
+        /// <summary>EXT13 Submit: Rep submits own deal; Manager submits a same-BU deal.</summary>
+        public void ValidateApprovalSubmitter(Guid initiatingUserId, Entity opportunity)
+        {
+            ValidateSalesCaller(initiatingUserId,
+                opportunity.GetAttributeValue<EntityReference>("ownerid"),
+                "submit this deal for approval", allowAdministrator: false);
+        }
+
+        /// <summary>
+        /// BR20/BR21: the person who may approve this owner's deals. Must be an enabled Sales Manager in the
+        /// owner's Business Unit, and never the owner. Checked at Submit and again when the decision arrives.
+        /// </summary>
+        public void ValidateApprover(Guid approverId, Guid dealOwnerId)
+        {
+            if (approverId == dealOwnerId)
+                throw CrmPluginException.Create("CRM013", "A deal owner cannot approve their own deal.");
+
+            Entity approver = RetrieveUser(approverId);
+            Entity owner = RetrieveUser(dealOwnerId);
+
+            if (approver.GetAttributeValue<bool>("isdisabled"))
+                throw CrmPluginException.Create("CRM013", "The deal owner's manager is disabled.");
+            if (!HasRole(approverId, Roles.SalesManager))
+                throw CrmPluginException.Create("CRM013", "The deal owner's manager does not have the Sales Manager role.");
+            if (approver.GetAttributeValue<EntityReference>("businessunitid")?.Id !=
+                owner.GetAttributeValue<EntityReference>("businessunitid")?.Id)
+                throw CrmPluginException.Create("CRM013", "The deal owner's manager must be in the same Business Unit.");
+        }
+
         private void ValidateSalesCaller(Guid callerId, EntityReference ownerRef, string action, bool allowAdministrator)
         {
             if (ownerRef == null || ownerRef.LogicalName != "systemuser")

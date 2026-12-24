@@ -9,6 +9,7 @@
     <RolePrivilege name="prvActivateSynchronousWorkflow" level="Basic" />
     <RolePrivilege name="prvAppendAccount" level="Global" />
     <RolePrivilege name="prvAppendActivity" level="Global" />
+    <RolePrivilege name="prvAppendAppUserSetting" level="Global" />
     <RolePrivilege name="prvAppendContact" level="Global" />
     <RolePrivilege name="prvAppendNewProcess" level="Global" />
     <RolePrivilege name="prvAppendToAccount" level="Global" />
@@ -16,6 +17,7 @@
     <RolePrivilege name="prvAppendToAsyncOperation" level="Basic" />
     <RolePrivilege name="prvAppendToContact" level="Global" />
     <RolePrivilege name="prvAppendToNewProcess" level="Global" />
+    <RolePrivilege name="prvAppendToSettingDefinition" level="Global" />
     <RolePrivilege name="prvAppendToTranslationProcess" level="Global" />
     <RolePrivilege name="prvAppendTovn_Lead" level="Global" />
     <RolePrivilege name="prvAppendTovn_Opportunity" level="Global" />
@@ -40,6 +42,7 @@
     <RolePrivilege name="prvAssignWorkflowSession" level="Basic" />
     <RolePrivilege name="prvCreateAccount" level="Global" />
     <RolePrivilege name="prvCreateActivity" level="Global" />
+    <RolePrivilege name="prvCreateAppUserSetting" level="Global" />
     <RolePrivilege name="prvCreateContact" level="Global" />
     <RolePrivilege name="prvCreateNewProcess" level="Global" />
     <RolePrivilege name="prvCreateSharePointData" level="Global" />
@@ -52,6 +55,7 @@
     <RolePrivilege name="prvCreatevn_Product" level="Global" />
     <RolePrivilege name="prvCreateWorkflow" level="Basic" />
     <RolePrivilege name="prvCreateWorkflowSession" level="Basic" />
+    <RolePrivilege name="prvDeleteappnotification" level="Basic" />
     <RolePrivilege name="prvDeleteNewProcess" level="Global" />
     <RolePrivilege name="prvDeleteTranslationProcess" level="Global" />
     <RolePrivilege name="prvDeleteUserApplicationMetadata" level="Basic" />
@@ -64,6 +68,8 @@
     <RolePrivilege name="prvReadActivity" level="Global" />
     <RolePrivilege name="prvReadAppConfigMaster" level="Global" />
     <RolePrivilege name="prvReadAppModule" level="Global" />
+    <RolePrivilege name="prvReadappnotification" level="Basic" />
+    <RolePrivilege name="prvReadAppUserSetting" level="Global" />
     <RolePrivilege name="prvReadAsyncOperation" level="Basic" />
     <RolePrivilege name="prvReadAttribute" level="Global" />
     <RolePrivilege name="prvReadAttributeMap" level="Global" />
@@ -117,6 +123,8 @@
     <RolePrivilege name="prvWorkflowExecution" level="Global" />
     <RolePrivilege name="prvWriteAccount" level="Global" />
     <RolePrivilege name="prvWriteActivity" level="Global" />
+    <RolePrivilege name="prvWriteappnotification" level="Basic" />
+    <RolePrivilege name="prvWriteAppUserSetting" level="Global" />
     <RolePrivilege name="prvWriteAsyncOperation" level="Basic" />
     <RolePrivilege name="prvWriteContact" level="Global" />
     <RolePrivilege name="prvWriteNewProcess" level="Global" />

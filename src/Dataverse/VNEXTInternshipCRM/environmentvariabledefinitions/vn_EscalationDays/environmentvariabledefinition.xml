@@ -1,7 +1,7 @@
 <environmentvariabledefinition schemaname="vn_EscalationDays">
   <defaultvalue>7</defaultvalue>
-  <description default="Days a Pending approval may wait before escalation (M5).">
-    <label description="Days a Pending approval may wait before escalation (M5)." languagecode="1033" />
+  <description default="Days an activity may be overdue before WF02 tells the owner’s manager.">
+    <label description="Days an activity may be overdue before WF02 tells the owner’s manager." languagecode="1033" />
   </description>
   <displayname default="Escalation Days">
     <label description="Escalation Days" languagecode="1033" />

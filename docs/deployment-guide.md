@@ -9,15 +9,17 @@
 | Base currency | US Dollar; LBP at 89,500 per USD |
 | App | VNEXT CRM |
 | Plug-in assembly | `VNEXTInternshipCRM.Plugins`, AssemblyVersion **1.0.0.0**, signed, sandbox |
-| Custom APIs | `vn_QualifyLead`, `vn_TransitionOpportunity`, `vn_EditOpportunityLine` |
+| Custom APIs | `vn_QualifyLead`, `vn_TransitionOpportunity`, `vn_EditOpportunityLine`, `vn_ManageDealApproval` |
+| Flows | WF00-Notify, WF01-Post-qualification follow-up, WF02-Daily reminders, WF04-Commercial approval; see [m5-automation-approvals.md](m5-automation-approvals.md) |
+| Connection references | `vn_VNEXTDataverseWorker` (Dataverse, service principal), `vn_VNEXTApprovals` (Approvals) |
 | Steps | 60 synchronous guard steps (`VNEXT PL01/PL02/PL03 …`), listed in [m3-server-logic.md](m3-server-logic.md#registrations) |
-| Environment variables | `vn_InternalWriterUserId`, `vn_ApprovalAmount` (50000), `vn_ApprovalDiscount` (10), `vn_MaxDiscount` (30), `vn_StaleDays` (14), `vn_EscalationDays` (7) |
+| Environment variables | `vn_InternalWriterUserId`, `vn_AutomationWorkerId`, `vn_ApprovalAmount` (50000), `vn_ApprovalDiscount` (10), `vn_MaxDiscount` (30), `vn_StaleDays` (14), `vn_EscalationDays` (7) |
 | Web resources | `vn_/scripts/commands.js`, `vn_/pages/command-dialog.html`, `vn_/scripts/contact-form.js`, `vn_/scripts/opportunity-form.js`, `vn_/pages/welcome.html` (source in `src/WebResources/`); icons `vn_/icons/*.svg` |
-| Command buttons | 7 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
+| Command buttons | 11 `appaction` records in the VNEXT CRM app; see [m3-server-logic.md](m3-server-logic.md#command-buttons-in-the-app) |
 | Code component (PCF) | `vn_VNEXT.DealHealthPanel` on the Opportunity form **Information** (source `src/PCF/DealHealthPanel/`); see [m4-pcf-deal-health.md](m4-pcf-deal-health.md) |
 | Code app | Sales Rep Workbench (source `src/CodeApps/SalesRepWorkbench/`); see [m4-code-app-workbench.md](m4-code-app-workbench.md) |
 | BPF | Opportunity Sales Process (`vn_opportunitysalesprocess`): Qualify → Develop → Propose → Close |
-| Security role | VNEXT Internal Writer (for the internal writer application user) |
+| Security roles | VNEXT Internal Writer and VNEXT Automation Worker (one application user each) |
 
 ## 2. Prerequisites
 
@@ -36,7 +38,7 @@ dotnet build -c Release
 # Output: bin/Release/net48/VNEXTInternshipCRM.Plugins.dll
 ```
 
-Keep `AssemblyVersion` at **1.0.0.0**. Dataverse updates an assembly in place only while the major and minor version stay the same. Raise `FileVersion` (currently 1.0.2.0) for each release instead.
+Keep `AssemblyVersion` at **1.0.0.0**. Dataverse updates an assembly in place only while the major and minor version stay the same. Raise `FileVersion` (currently 1.0.7.0) for each release instead.
 
 ## 4. Deploy a new build of the assembly
 
@@ -57,7 +59,7 @@ The steps and Custom APIs refer to plug-in types by name, so they keep working a
 
 ## 5. First-time set-up in a new environment
 
-Importing the solution brings everything except the environment variable's value.
+Importing the solution brings everything except the two user ids in the environment variables, the connections and the application users.
 
 1. Import the solution (`pac solution import --path exports/VNEXTInternshipCRM.zip`), or move it with a pipeline.
 2. Create the **internal writer**:
@@ -67,7 +69,8 @@ Importing the solution brings everything except the environment variable's value
 4. Check the policy environment variables (defaults: 50000 / 10 / 30 / 14 / 7). Set the base currency to USD (new environment) or run the Base Currency Conversion app; limits are compared in the base currency.
 5. Set the fiscal year to start on 1 January with quarterly periods (System Settings → Fiscal Year). The "Closed Deals This Quarter" view depends on this.
 6. Share the VNEXT CRM app with the sales roles, and Sales Rep Workbench with the sales users.
-7. Run the smoke test below.
+7. Set up the flows: [m5-automation-approvals.md § Set up in a new environment](m5-automation-approvals.md#set-up-in-a-new-environment).
+8. Run the smoke test below.
 
 ## 6. Post-deployment smoke test
 
@@ -87,7 +90,7 @@ If anything fails, copy the correlation id from the error message and look it up
 
 ### Updating the web resources
 
-Edit the files under `src/WebResources/vn_/`, upload them over the existing web resources (maker portal → Solutions → VNEXTInternshipCRM → Web resources, or `pac` tooling), then **Publish all customizations**. If a button change doesn't show, open the app with `&flags=DisableCommandBarCache=true` once.
+Edit the files under `src/WebResources/vn_/`, upload them over the existing web resources (maker portal → Solutions → VNEXTInternshipCRM → Web resources, or `pac` tooling), then **Publish all customizations**. If a button change doesn't show, open the app with `&flags=DisableCommandBarCache=true` once. A change to a button's order alone does not refresh the browser's copy: also change something on the table's form (for example its description), publish, and reload twice.
 
 ### Updating the Deal Health PCF
 
@@ -165,3 +168,7 @@ git add src/Dataverse; git commit -m "Sync solution"   # exports/ is git-ignored
 | 2026-12-23 | Table icons on the five VNEXT tables | Claude |
 | 2026-12-23 | Assembly file 1.0.6.0: Email in PL03, automatic Mark Contacted, Do Not Contact check, Lead as participant; 10 new steps; Mark as Sent button; Call To optional on the form | M. Mostafa, Claude |
 | 2026-12-23 | Sales Rep Workbench code app published to the solution and shared with Rep A1 and Rep A2 (play access) | M. Mostafa, Claude |
+| 2026-12-24 | EXT13 `vn_ManageDealApproval`, assembly file 1.0.7.0, Submit and Cancel buttons; Won checks the responder | M. Mostafa, Claude |
+| 2026-12-24 | Automation Worker (application user, role, connection reference); in-app notifications on; role changes for notifications and the internal writer | M. Mostafa, Claude |
+| 2026-12-24 | Flows WF00, WF01, WF02 and WF04 created and turned on; connection reference `vn_VNEXTApprovals` | Claude |
+| 2026-12-24 | Approval message on the Opportunity form; Submit and Cancel moved after the save buttons; Welcome page: approval text and Open Workbench button | M. Mostafa, Claude |

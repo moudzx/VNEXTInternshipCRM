@@ -228,6 +228,68 @@ VN.Commands = (function () {
         });
     }
 
+    // ---------------------------------------------------------------- Approval (EXT13)
+    // Reads the deal's version and current request, then calls the approval action and refreshes the form.
+    function runApproval(form, operation, progress, failTitle) {
+        var id = recordId(form);
+        Xrm.Utility.showProgressIndicator(progress);
+        return Xrm.WebApi.retrieveRecord("vn_opportunity", id, "?$select=versionnumber,_vn_currentapproval_value")
+            .then(function (deal) {
+                var body = { Operation: operation, ExpectedRowVersion: String(deal.versionnumber) };
+                if (operation === "Cancel") {
+                    if (!deal._vn_currentapproval_value) throw new Error("This deal has no approval request to cancel.");
+                    body.RequestId = deal._vn_currentapproval_value;
+                }
+                return callApi("vn_opportunities", id, "vn_ManageDealApproval", body);
+            })
+            .then(function (result) {
+                Xrm.Utility.closeProgressIndicator();
+                return form.data.refresh(false).then(function () { return alertText(result.Reason, "Approval"); });
+            })
+            .catch(function (e) {
+                Xrm.Utility.closeProgressIndicator();
+                alertText(e.message, failTitle);
+            });
+    }
+
+    function submitApproval(primaryControl) {
+        var form = formFrom(primaryControl);
+        if (!openOpportunity(form)) return;
+        var stage = value(form, "vn_stage");
+        if (stage !== STAGES[2].value && stage !== STAGES[3].value) {
+            alertText("Approval can only be requested at the Propose or Close stage. Use Advance Stage first.");
+            return;
+        }
+        Xrm.Navigation.openConfirmDialog({
+            title: "Submit for approval",
+            text: "Ask the deal owner's manager to approve this deal? Adding or removing a line afterwards cancels the request.",
+            confirmButtonLabel: "Submit"
+        }).then(function (r) {
+            if (r.confirmed) return runApproval(form, "Submit", "Submitting…", "Could not submit");
+        });
+    }
+
+    function cancelApproval(primaryControl) {
+        var form = formFrom(primaryControl);
+        if (!openOpportunity(form)) return;
+        var isAdmin = false;
+        Xrm.Utility.getGlobalContext().userSettings.roles.forEach(function (role) {
+            if (role.name === "Sales Administrator") isAdmin = true;
+        });
+        if (!isAdmin) {
+            alertText("Only a Sales Administrator can cancel an approval request.");
+            return;
+        }
+        Xrm.Navigation.openConfirmDialog({
+            title: "Cancel approval request",
+            text: "Cancel the request that is waiting for the manager? The deal can be submitted again afterwards.",
+            confirmButtonLabel: "Cancel request",
+            cancelButtonLabel: "Keep it"
+        }).then(function (r) {
+            if (r.confirmed) return runApproval(form, "Cancel", "Cancelling…", "Could not cancel");
+        });
+    }
+
     // ---------------------------------------------------------------- Email
     // Completes the email as Sent. PL03 checks it and marks a regarding New Lead as Contacted.
     function markEmailSent(primaryControl) {
@@ -264,6 +326,8 @@ VN.Commands = (function () {
         advanceStage: advanceStage,
         markWon: markWon,
         markLost: markLost,
+        submitApproval: submitApproval,
+        cancelApproval: cancelApproval,
         addLine: addLine,
         removeLines: removeLines
     };

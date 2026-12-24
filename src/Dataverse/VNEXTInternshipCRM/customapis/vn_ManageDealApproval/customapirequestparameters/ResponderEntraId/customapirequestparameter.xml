@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ResponderEntraId">
+  <description default="RecordDecision only: Entra object id of the person who answered.">
+    <label description="RecordDecision only: Entra object id of the person who answered." languagecode="1033" />
+  </description>
+  <displayname default="ResponderEntraId">
+    <label description="ResponderEntraId" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>ResponderEntraId</name>
+  <type>10</type>
+</customapirequestparameter>

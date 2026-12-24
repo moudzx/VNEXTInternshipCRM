@@ -31,8 +31,8 @@ The SRS states money limits "in base currency" and the agreed policy values are 
 | `vn_ApprovalAmount` | 50000 (USD) | EXT11 Won approval check |
 | `vn_ApprovalDiscount` | 10 | EXT11 Won approval check |
 | `vn_MaxDiscount` | 30 | EXT12 Add Line discount check |
-| `vn_StaleDays` | 14 | Welcome page text; M5 stale-deal flow |
-| `vn_EscalationDays` | 7 | M5 approval escalation |
+| `vn_StaleDays` | 14 | Welcome page text |
+| `vn_EscalationDays` | 7 | Overdue work told to the manager (WF02) |
 
 `vn_MaxDiscount` also has a current value record of 30 (left after a live test). Values are read by `Common/Services/PolicySettings.cs` with the invariant culture. A missing or invalid value fails safely with **CRM009** instead of silently using another number.
 
@@ -157,7 +157,7 @@ Requested on 23 December; it goes beyond the SRS, where Mark Contacted (BR02) is
 | Email sending | Mailboxes and the unresolved-recipient setting, see section 13. |
 | Auto-contacted test Leads | Five Leads named "TEST auto contacted …" can be disqualified. |
 | Lead Topic | Required on the form only; three test Leads from 17 December have none. |
-| Approval Submit / Cancel commands | Missing from the Opportunity form. The SRS wants them visible but disabled with an "available in M5" message until EXT13 exists. |
+| Approval Submit / Cancel commands | Done in M5; see [m5-automation-approvals.md](m5-automation-approvals.md). |
 | Test records | Account "TEST – delete guard check" and Contact "Test DeleteGuard" from the delete-guard test can be deleted (Contact first). |
 | Rep journey | Sign in as Rep A1 to confirm Manager Overview and the manager section of the Welcome page are hidden. |
-| Approval supersede by the new writer | Can only be tested once EXT13 creates approval requests (M5). |
+| Approval supersede by the new writer | Tested in M5: a line change supersedes the request. |

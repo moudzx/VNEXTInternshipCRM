@@ -24,7 +24,8 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
             // variable and to verify the writer is enabled; it never performs a business write.
             IOrganizationService configReader = factory.CreateOrganizationService(null);
 
-            Guid writerId = ReadWriterId(configReader);
+            Guid writerId = EnvironmentVariableService.ReadUserId(
+                configReader, EnvironmentVariables.InternalWriterUserId, "internal writer");
 
             Entity writer;
             try
@@ -42,40 +43,6 @@ namespace VNEXTInternshipCRM.Plugins.Common.Services
                     "The configured internal writer is disabled. Contact your administrator.");
 
             return factory.CreateOrganizationService(writerId);
-        }
-
-        private static Guid ReadWriterId(IOrganizationService service)
-        {
-            var query = new QueryExpression("environmentvariabledefinition")
-            {
-                ColumnSet = new ColumnSet("defaultvalue"),
-                TopCount = 1
-            };
-            query.Criteria.AddCondition("schemaname", ConditionOperator.Equal,
-                EnvironmentVariables.InternalWriterUserId);
-
-            LinkEntity values = query.AddLink("environmentvariablevalue",
-                "environmentvariabledefinitionid", "environmentvariabledefinitionid", JoinOperator.LeftOuter);
-            values.Columns = new ColumnSet("value");
-            values.EntityAlias = "v";
-
-            EntityCollection rows = service.RetrieveMultiple(query);
-            if (rows.Entities.Count == 0)
-                throw CrmPluginException.Create("CRM013",
-                    "The internal writer is not configured (environment variable " +
-                    EnvironmentVariables.InternalWriterUserId + ").");
-
-            Entity row = rows.Entities[0];
-            string raw = (row.GetAttributeValue<AliasedValue>("v.value")?.Value as string)
-                         ?? row.GetAttributeValue<string>("defaultvalue");
-
-            Guid id;
-            if (string.IsNullOrWhiteSpace(raw) || !Guid.TryParse(raw.Trim(), out id) || id == Guid.Empty)
-                throw CrmPluginException.Create("CRM013",
-                    "The internal writer configuration is invalid (environment variable " +
-                    EnvironmentVariables.InternalWriterUserId + ").");
-
-            return id;
         }
     }
 }

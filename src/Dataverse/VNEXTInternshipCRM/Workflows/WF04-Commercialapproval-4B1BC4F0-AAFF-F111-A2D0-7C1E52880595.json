@@ -1,0 +1,540 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_VNEXTDataverseWorker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_VNEXTApprovals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_request_is_submitted": {
+          "metadata": {
+            "operationMetadataId": "6280c7b4-9d53-46fd-a839-8b4e84ef4bd9"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "vn_approvalrequest",
+              "subscriptionRequest/scope": 4
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Get_request": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "8fb7ab43-d1e3-41c4-b9e8-e05fe5e5303b"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_approvalrequests",
+              "recordId": "@triggerOutputs()?['body/vn_approvalrequestid']",
+              "$select": "vn_name,vn_result,vn_total,vn_maximumdiscount,_vn_opportunity_value,_vn_approver_value,_vn_dealowner_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Get_deal": {
+          "runAfter": {
+            "Get_request": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9d112bbf-0ff4-497c-ac0a-7d9e9a66ea71"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_opportunities",
+              "recordId": "@outputs('Get_request')?['body/_vn_opportunity_value']",
+              "$select": "vn_name,_vn_currentapproval_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Request_is_current": {
+          "actions": {},
+          "runAfter": {
+            "Get_deal": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Stop_not_current": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "b5cde9c9-550a-4be8-bdce-b247b12232d5"
+                },
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Get_request')?['body/vn_result']",
+                  100000000
+                ]
+              },
+              {
+                "equals": [
+                  "@outputs('Get_deal')?['body/_vn_currentapproval_value']",
+                  "@outputs('Get_request')?['body/vn_approvalrequestid']"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7fc035bb-f968-4d86-8c72-ac0a9fb8828a"
+          },
+          "type": "If"
+        },
+        "Get_manager": {
+          "runAfter": {
+            "Request_is_current": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d50f2680-013d-4359-9e5a-3da733f26838"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@outputs('Get_request')?['body/_vn_approver_value']",
+              "$select": "fullname,domainname"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Get_owner": {
+          "runAfter": {
+            "Get_manager": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "31df500f-809a-409c-9833-4427c5faff98"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@outputs('Get_request')?['body/_vn_dealowner_value']",
+              "$select": "fullname"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Ask_and_record": {
+          "actions": {
+            "Create_approval": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "752c7057-0ac6-4f07-bdf6-b5552f0308ce"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_approvals",
+                  "operationId": "CreateAnApproval",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                },
+                "parameters": {
+                  "approvalType": "Basic",
+                  "ApprovalCreationInput/title": "Approve deal: @{outputs('Get_deal')?['body/vn_name']}",
+                  "ApprovalCreationInput/assignedTo": "@outputs('Get_manager')?['body/domainname']",
+                  "ApprovalCreationInput/details": "**Deal owner:** @{outputs('Get_owner')?['body/fullname']}\n\n**Total:** @{outputs('Get_request')?['body/vn_total@OData.Community.Display.V1.FormattedValue']}\n\n**Highest line discount:** @{outputs('Get_request')?['body/vn_maximumdiscount']}%\n\nA comment is required to reject.",
+                  "ApprovalCreationInput/itemLink": "https://@{uriHost(outputs('Get_request')?['body/@odata.id'])}/main.aspx?appname=vn_VNEXTCRM&pagetype=entityrecord&etn=vn_approvalrequest&id=@{outputs('Get_request')?['body/vn_approvalrequestid']}",
+                  "ApprovalCreationInput/itemLinkDescription": "Open the request",
+                  "ApprovalCreationInput/enableNotifications": true,
+                  "ApprovalCreationInput/enableReassignment": false
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "none"
+                }
+              }
+            },
+            "Tell_manager": {
+              "runAfter": {
+                "Create_approval": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "57bec761-bff7-43f4-b3d8-98fdc55c452e"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@outputs('Get_request')?['body/_vn_approver_value']",
+                  "text_1": "Approval",
+                  "text_2": "@outputs('Get_deal')?['body/vn_name']",
+                  "text_3": "@{outputs('Get_owner')?['body/fullname']} asks you to approve this deal (@{outputs('Get_request')?['body/vn_total@OData.Community.Display.V1.FormattedValue']}). Answer it under Approvals in Power Automate.",
+                  "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_request')?['body/_vn_opportunity_value'])",
+                  "text_5": "@workflow()?['run']?['name']"
+                }
+              }
+            },
+            "Wait_for_manager": {
+              "runAfter": {
+                "Tell_manager": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "c7795501-9902-40e7-b61c-abc42505ff81"
+              },
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_approvals",
+                  "operationId": "WaitForAnApproval",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                },
+                "parameters": {
+                  "approvalName": "@outputs('Create_approval')?['body/name']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "limit": {
+                "timeout": "P28D"
+              }
+            },
+            "Record_decision": {
+              "runAfter": {
+                "Wait_for_manager": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "f1909de1-58c0-4bdf-8b67-dccfaae1d945"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "PerformBoundAction",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "vn_opportunities",
+                  "actionName": "Microsoft.Dynamics.CRM.vn_ManageDealApproval",
+                  "recordId": "@outputs('Get_request')?['body/_vn_opportunity_value']",
+                  "item/Operation": "RecordDecision",
+                  "item/RequestId": "@outputs('Get_request')?['body/vn_approvalrequestid']",
+                  "item/ResponderEntraId": "@first(outputs('Wait_for_manager')?['body/responses'])?['responder']?['id']",
+                  "item/Outcome": "@outputs('Wait_for_manager')?['body/outcome']",
+                  "item/Comments": "@coalesce(first(outputs('Wait_for_manager')?['body/responses'])?['comments'], '')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Get_owner": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fdf9bed0-7762-40a4-909b-cb950d936d98"
+          },
+          "type": "Scope"
+        },
+        "Decision_was_not_saved": {
+          "actions": {
+            "Tell_owner_not_saved": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "17fc89e7-7114-495e-8691-dc7f6487f55f"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@outputs('Get_request')?['body/_vn_dealowner_value']",
+                  "text_1": "Approval",
+                  "text_2": "@outputs('Get_deal')?['body/vn_name']",
+                  "text_3": "The approval did not finish, so this deal is still waiting. Ask a Sales Administrator to cancel the request, then submit it again.",
+                  "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_request')?['body/_vn_opportunity_value'])",
+                  "text_5": "@workflow()?['run']?['name']"
+                }
+              }
+            },
+            "Tell_manager_not_saved": {
+              "runAfter": {
+                "Tell_owner_not_saved": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "c9382d81-9ad5-4cf1-bb8b-bec83950bb64"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@outputs('Get_request')?['body/_vn_approver_value']",
+                  "text_1": "Approval",
+                  "text_2": "@outputs('Get_deal')?['body/vn_name']",
+                  "text_3": "Your answer for this deal was not saved. A rejection needs a comment. A Sales Administrator must cancel the request before you can be asked again.",
+                  "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_request')?['body/_vn_opportunity_value'])",
+                  "text_5": "@workflow()?['run']?['name']"
+                }
+              }
+            },
+            "Stop_not_saved": {
+              "runAfter": {
+                "Tell_manager_not_saved": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "11491687-cc3a-4d89-b314-4db3768b939b"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "APPROVAL",
+                  "message": "The decision was not saved. The request is still Pending: check the failed step, then cancel the request in VNEXT CRM and submit again."
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Ask_and_record": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "62403d50-c09d-497a-9d4e-b01b7c5c21da"
+          },
+          "type": "Scope"
+        },
+        "Decision_was_accepted": {
+          "actions": {
+            "Tell_owner": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "c7885806-3fd5-4ff9-8ba2-964534aca706"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@outputs('Get_request')?['body/_vn_dealowner_value']",
+                  "text_1": "Approval",
+                  "text_2": "@outputs('Get_deal')?['body/vn_name']",
+                  "text_3": "@if(equals(outputs('Wait_for_manager')?['body/outcome'], 'Approve'), concat(outputs('Get_manager')?['body/fullname'], ' approved this deal. You can mark it Won from the Close stage.'), concat(outputs('Get_manager')?['body/fullname'], ' rejected this deal: ', first(outputs('Wait_for_manager')?['body/responses'])?['comments']))",
+                  "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_request')?['body/_vn_opportunity_value'])",
+                  "text_5": "@workflow()?['run']?['name']"
+                }
+              }
+            },
+            "Owner_was_not_told": {
+              "actions": {
+                "Stop_Tell_owner_not_sent": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "048e4c4d-2d72-42fa-829f-f7eee2b8edbd"
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "NOTIFY",
+                      "message": "@{outputs('Tell_owner')?['body/detail']}"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Tell_owner": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Tell_owner')?['body/sent']",
+                      "@false"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "53d72d61-ef63-42ca-9b24-c7d660c6a4e3"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Ask_and_record": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Tell_manager_too_late": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "5d3e8b35-6a75-4f6e-ab84-051bb2323634"
+                },
+                "type": "Workflow",
+                "inputs": {
+                  "host": {
+                    "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                  },
+                  "body": {
+                    "text": "@outputs('Get_request')?['body/_vn_approver_value']",
+                    "text_1": "Approval",
+                    "text_2": "@outputs('Get_deal')?['body/vn_name']",
+                    "text_3": "Your answer was not used: @{outputs('Record_decision')?['body/Reason']}",
+                    "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_request')?['body/_vn_opportunity_value'])",
+                    "text_5": "@workflow()?['run']?['name']"
+                  }
+                }
+              },
+              "Manager_was_not_told": {
+                "actions": {
+                  "Stop_Tell_manager_too_late_not_sent": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "458ce80c-e554-4367-b534-3c8df45871c2"
+                    },
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "code": "NOTIFY",
+                        "message": "@{outputs('Tell_manager_too_late')?['body/detail']}"
+                      }
+                    }
+                  }
+                },
+                "runAfter": {
+                  "Tell_manager_too_late": [
+                    "Succeeded"
+                  ]
+                },
+                "expression": {
+                  "and": [
+                    {
+                      "equals": [
+                        "@outputs('Tell_manager_too_late')?['body/sent']",
+                        "@false"
+                      ]
+                    }
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "1a759ec1-5ed9-4298-927d-be0d591fb9b8"
+                },
+                "type": "If"
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Record_decision')?['body/Accepted']",
+                  "@true"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9d629749-1b28-4460-bec8-f44af50621e4"
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

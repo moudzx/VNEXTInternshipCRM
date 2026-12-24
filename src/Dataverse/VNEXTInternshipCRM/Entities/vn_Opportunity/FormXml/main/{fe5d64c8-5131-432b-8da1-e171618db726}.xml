@@ -507,7 +507,7 @@
       <LocalizedName description="Information" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="A form for this entity." languagecode="1033" />
+      <Description description="Main form for deals. Shows the approval status in a message at the top." languagecode="1033" />
     </Descriptions>
   </systemform>
 </forms>

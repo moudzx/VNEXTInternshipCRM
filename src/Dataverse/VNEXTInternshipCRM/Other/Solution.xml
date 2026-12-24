@@ -95,9 +95,14 @@
       <RootComponent type="1" schemaName="vn_product" behavior="0" />
       <RootComponent type="20" id="{31686ed5-b1e8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="20" id="{adf0b5b9-87fd-f111-a2d0-7ced8d420da8}" behavior="0" />
+      <RootComponent type="20" id="{c557d3c8-6dff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="20" id="{ed5a44d5-b2e8-f111-84e7-7ced8d420da8}" behavior="0" />
       <RootComponent type="20" id="{fe0b6fee-d8e3-f111-84e8-7ced8d420da8}" behavior="0" />
+      <RootComponent type="29" id="{420682d6-7aff-f111-a2d0-7c1e52880595}" behavior="0" />
+      <RootComponent type="29" id="{4b1bc4f0-aaff-f111-a2d0-7c1e52880595}" behavior="0" />
+      <RootComponent type="29" id="{795bb08e-7fff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="29" id="{dd6dd9e5-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
+      <RootComponent type="29" id="{fe4dbf42-75ff-f111-a2d0-7c1e52880595}" behavior="0" />
       <RootComponent type="300" schemaName="vn_salesrepworkbench_cf54a" behavior="0" />
       <RootComponent type="300" schemaName="vn_vnextcrmdefaultcommandlibrary_4fc14" behavior="0" />
       <RootComponent type="60" id="{517ad394-ade8-f111-84e7-7ced8d420da8}" behavior="0" />
@@ -385,7 +390,7 @@
         <Required type="61" schemaName="AppCommon/Contact/Contact_main_system_library.js" displayName="AppCommon/Contact/Contact_main_system_library.js" solution="msdynce_AppCommon (9.0.4.0066)">
           <package appName="msdynce_AppCommon" version="9.0.26112.10001">msdynce_AppCommonAnchor (9.0.26112.10001)</package>
         </Required>
-        <Dependent type="60" displayName="Contact" parentDisplayName="Contact" id="{1fed44d1-ae68-4a41-bd2b-f13acac4acfa}" />
+        <Dependent type="60" displayName="Contact form" parentDisplayName="Contact" id="{a8962a4d-a9e4-f111-84e8-7ced8d420da8}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="66" schemaName="MscrmControls.CardFeedContainer.CardFeedContainer" displayName="MscrmControls.CardFeedContainer.CardFeedContainer" solution="BaseCustomControlsCore (9.0.2611.3009)">
@@ -510,6 +515,12 @@
           <package appName="PowerAppsActions Package" version="9.1.0.57">PowerAppsActions_Anchor (9.1.0.57)</package>
         </Required>
         <Dependent type="appaction_appactionrule_classicrules" displayName="appactionid.uniquename=vn__Mscrm.HomepageGrid.%7B!EntityLogicalName%7D.NewRecord!vn_VNEXTCRM!vn_opportunity!1,appactionruleid.uniquename=msdyn_Mscrm.ShowForNonRelationshipBoundGrids!1" id.appactionid.uniquename="vn__Mscrm.HomepageGrid.{!EntityLogicalName}.NewRecord!vn_VNEXTCRM!vn_opportunity!1" id.appactionruleid.uniquename="msdyn_Mscrm.ShowForNonRelationshipBoundGrids!1" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AllowNotificationsEarlyAccess" solution="AppNotifications (10.0.0.17)" id.uniquename="AllowNotificationsEarlyAccess">
+          <package appName="PowerAppsUnifiedClientExtensionApp Package" version="1.0.0.103">PowerAppsUnifiedClientExtensionApp_Anchor (1.0.0.103)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=vn_VNEXTCRM,settingdefinitionid.uniquename=AllowNotificationsEarlyAccess" id.parentappmoduleid.uniquename="vn_VNEXTCRM" id.settingdefinitionid.uniquename="AllowNotificationsEarlyAccess" />
       </MissingDependency>
       <MissingDependency>
         <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">

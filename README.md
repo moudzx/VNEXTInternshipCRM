@@ -11,7 +11,7 @@ A sales CRM built on Microsoft Power Platform for the **VNEXT Internship 2026**.
 | Code component | `VNEXT.DealHealthPanel` (PCF, React + Fluent UI v9) |
 | Code app | **Sales Rep Workbench** (React + TypeScript, hosted in Power Apps) |
 | Base currency | US Dollar (LBP converted at 89,500 per USD); policy limits are in USD |
-| Milestone | M3 complete. M4 built: Deal Health PCF, UX/policy updates and the Sales Rep Workbench code app; one Rep A1 test is pending. M5–M8 planned. |
+| Milestone | M3 complete. M4 built: Deal Health PCF, UX/policy updates and the Sales Rep Workbench code app; one Rep A1 test is pending. M5 built: four flows and deal approval; the rejection and late-answer tests are pending. M6–M8 planned. |
 
 ## How it fits together
 
@@ -22,20 +22,22 @@ flowchart LR
     U --> WB[Sales Rep Workbench<br/>code app]
     WB <--> DV
     WB -- Qualify --> API
-    APP -- commands --> API[Custom APIs<br/>Qualify · Transition · Edit Line]
+    APP -- commands --> API[Custom APIs<br/>Qualify · Transition · Edit Line · Approval]
     API --> PL[C# plug-ins]
     PL <--> DV
     DV -- every write --> G[Guard plug-ins<br/>PL01 · PL02 · PL03]
     PL --> BPF[Opportunity Sales Process BPF]
     APP --> PCF[Deal Health Panel<br/>read-only PCF]
+    DV --> FL[Power Automate<br/>WF00 · WF01 · WF02 · WF04]
+    FL -- manager's decision --> API
 ```
 
-- **Commands** (Qualify Lead, Advance / Won / Lost, Add / Remove Line) are Custom APIs. They validate, write and return a correlation id in one transaction.
+- **Commands** (Qualify Lead, Advance / Won / Lost, Add / Remove Line, Submit / Cancel Approval) are Custom APIs. They validate, write and return a correlation id in one transaction.
 - **Guards** run synchronously on every create, update, delete, assign and state change. They block anything that would bypass a command, such as creating an Opportunity by hand, editing the Total, or reopening a closed Lead.
 - **Deal Health Panel** is a read-only PCF on the Opportunity form. It explains whether an open deal is Healthy, At Risk (with every reason), Closed or missing data (BR30). It never writes data.
 - **Security roles** decide who can see what (Rep: own records, Manager: own business unit, Admin: everything). The plug-ins check the same rules again, so they can't be bypassed with an API call.
 
-Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md](docs/m3-server-logic.md), [docs/m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md), [docs/m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md) and [docs/m4-code-app-workbench.md](docs/m4-code-app-workbench.md).
+Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md](docs/m3-server-logic.md), [docs/m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md), [docs/m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md), [docs/m4-code-app-workbench.md](docs/m4-code-app-workbench.md) and [docs/m5-automation-approvals.md](docs/m5-automation-approvals.md).
 
 ## What's implemented
 
@@ -49,7 +51,9 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/m3-server-logic.md]
 | Command buttons (M3) | Qualify, Advance Stage, Mark Won, Mark Lost, Add Line, Remove Line, with input dialogs (`src/WebResources/`) |
 | Deal Health PCF (M4) | `VNEXT.DealHealthPanel` at the top of the Opportunity form: Healthy / At Risk / Closed / Data unavailable, with reasons and source dates (`src/PCF/`) |
 | Sales Rep Workbench (M4) | Hosted code app with a Today screen (due Leads, Tasks, Calls, deals that need attention) and a Qualify screen that calls `vn_QualifyLead` (`src/CodeApps/`) |
-| Planned | Deal approval `vn_ManageDealApproval` (EXT13) with Submit/Cancel commands and flows (M5); Copilot Studio (M6); Power BI (M7); release (M8) |
+| Automation (M5) | Flows WF00 Notify, WF01 follow-up Task, WF02 daily reminders and escalation, WF04 manager approval; in-app notifications |
+| Deal approval (M5) | `vn_ManageDealApproval` (EXT13), **Submit for Approval** and **Cancel Approval** buttons, approval message on the Opportunity form |
+| Planned | Copilot Studio (M6); Power BI (M7); release (M8) |
 
 ## Repository layout
 
@@ -66,7 +70,7 @@ VNEXTInternshipCRM/
 │   └── Plugins/
 │       └── VNEXTInternshipCRM.Plugins/
 │           ├── Lead/            EXT10 Qualify Lead
-│           ├── Opportunity/     EXT11 Transition, EXT12 Edit Line
+│           ├── Opportunity/     EXT11 Transition, EXT12 Edit Line, EXT13 Approval
 │           ├── Guards/          PL01 master data, PL02 sales, PL03 activities
 │           ├── Common/          Constants, context, services, validation
 │           └── Infrastructure/  CrmPluginBase (tracing, error contract)
@@ -99,6 +103,7 @@ The full procedure, the step registrations and the deployment log are in [docs/d
 | [m4-pcf-deal-health.md](docs/m4-pcf-deal-health.md) | Deal Health PCF: rules, inputs, accessibility, build and deploy, problems solved (M4) |
 | [m4-code-app-workbench.md](docs/m4-code-app-workbench.md) | Sales Rep Workbench: screens, code, security, publishing, test results (M4) |
 | [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md) | Base currency USD, policy environment variables, BPF stages, views and dashboards, Welcome page, relationships, audit, internal writer, Disqualify command and guard fix (21–23 Dec) |
+| [m5-automation-approvals.md](docs/m5-automation-approvals.md) | Flows, deal approval, accounts and connections, runbook, test results (M5) |
 | [deployment-guide.md](docs/deployment-guide.md) | Build, deploy, post-deploy checks, deployment log |
 | [environment-readiness.md](docs/environment-readiness.md) | Tooling and environment set-up |
 | [synthetic-data-policy.md](docs/synthetic-data-policy.md) | Rules for test data |
@@ -107,7 +112,7 @@ The full procedure, the step registrations and the deployment log are in [docs/d
 
 - Never commit credentials, tokens or connection strings. The strong-name key (`.snk`) only signs the assembly; it is not a secret for Dataverse access.
 - Use synthetic data only (see the policy). Test records are prefixed `TEST`.
-- Plug-ins run as the calling user. Elevated access is limited to read-only configuration checks and to the **internal writer**, a least-privilege application user (role "VNEXT Internal Writer") used only for BPF and approval records. See [architecture.md § Security](docs/architecture.md#4-security-model).
+- Plug-ins run as the calling user. Elevated access is limited to read-only configuration checks and to the **internal writer**, a least-privilege application user (role "VNEXT Internal Writer") used only for BPF and approval records. The flows run as a second application user, the **Automation Worker**, with its own role. See [architecture.md § Security](docs/architecture.md#4-security-model).
 
 ## Status
 
@@ -118,3 +123,5 @@ M4 Part 1, the Deal Health PCF, is deployed on the Opportunity form and checked 
 On 21–23 December the base currency moved to USD, the policy values became environment variables, and the BPF, views, dashboards, navigation, relationships, audit and internal writer were aligned with the SRS. Leads got a Disqualify button, and a PL02 bug that blocked every disqualification was fixed; see [m4-ux-policy-updates.md](docs/m4-ux-policy-updates.md). The environment URL is now `moss.crm4.dynamics.com`. 
 
 M4 Part 2, the Sales Rep Workbench, was published on 23 December 2026 and shared with Rep A1 and Rep A2. One rep test is still pending; see [m4-code-app-workbench.md](docs/m4-code-app-workbench.md#test-results-23-december-2026).
+
+M5, the four flows and deal approval, was built on 24 December 2026. A real manager approval through to Won is tested. A real rejection, a late answer and the first scheduled WF02 run are pending; see [m5-automation-approvals.md](docs/m5-automation-approvals.md#test-results-24-december-2026).

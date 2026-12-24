@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Accepted">
+  <description default="False when a late decision was not applied.">
+    <label description="False when a late decision was not applied." languagecode="1033" />
+  </description>
+  <displayname default="Accepted">
+    <label description="Accepted" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>Accepted</name>
+  <type>0</type>
+</customapiresponseproperty>

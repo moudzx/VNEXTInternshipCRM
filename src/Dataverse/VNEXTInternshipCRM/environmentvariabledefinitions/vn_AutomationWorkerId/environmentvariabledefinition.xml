@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="vn_AutomationWorkerId">
+  <description default="systemuserid of the application user that runs the flows. Only this user may record an approval decision (EXT13).">
+    <label description="systemuserid of the application user that runs the flows. Only this user may record an approval decision (EXT13)." languagecode="1033" />
+  </description>
+  <displayname default="Automation Worker Id">
+    <label description="Automation Worker Id" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.1</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

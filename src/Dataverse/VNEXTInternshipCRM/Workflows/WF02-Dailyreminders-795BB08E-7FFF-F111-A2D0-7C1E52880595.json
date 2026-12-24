@@ -1,0 +1,605 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_VNEXTDataverseWorker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Escalation Days (vn_EscalationDays)": {
+          "defaultValue": 7,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "vn_EscalationDays",
+            "description": "Days a Pending approval may wait before escalation (M5)."
+          }
+        }
+      },
+      "triggers": {
+        "Every_day_at_09_00_UTC": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "UTC",
+            "startTime": "2026-12-25T09:00:00Z",
+            "schedule": {
+              "hours": [
+                "9"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "98dd594a-5815-4c93-930e-f5efe479ef8a"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Init_Problems": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "15183b40-ffd3-4d4e-b481-01276b711f53"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Problems",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Today": {
+          "runAfter": {
+            "Init_Problems": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e5b558db-e8cd-4c52-8673-017dee7545f0"
+          },
+          "type": "Compose",
+          "inputs": "@utcNow('yyyy-MM-dd')"
+        },
+        "Escalate_before": {
+          "runAfter": {
+            "Today": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c7ed90c0-bfb9-4b74-837a-f17404d12312"
+          },
+          "type": "Compose",
+          "inputs": "@addDays(outputs('Today'), sub(0, int(string(parameters('Escalation Days (vn_EscalationDays)')))), 'yyyy-MM-dd')"
+        },
+        "Due_leads": {
+          "runAfter": {
+            "Escalate_before": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ac8da9e1-e31e-426b-b12a-3c8ca67d6934"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_leads",
+              "$select": "vn_leadid,vn_name,vn_nextfollowupdate,_ownerid_value",
+              "$filter": "statecode eq 0 and vn_nextfollowupdate le @{outputs('Today')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          }
+        },
+        "Due_tasks": {
+          "runAfter": {
+            "Due_leads": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "66148def-6aac-4f51-91ec-6e290d9afece"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "tasks",
+              "$select": "activityid,subject,scheduledend,_ownerid_value",
+              "$filter": "statecode eq 0 and scheduledend lt @{addDays(outputs('Today'), 1, 'yyyy-MM-dd')}T00:00:00Z"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          }
+        },
+        "Due_calls": {
+          "runAfter": {
+            "Due_tasks": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e624192f-8bb9-4495-ad73-17585dffddb4"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "phonecalls",
+              "$select": "activityid,subject,scheduledend,_ownerid_value",
+              "$filter": "statecode eq 0 and scheduledend lt @{addDays(outputs('Today'), 1, 'yyyy-MM-dd')}T00:00:00Z"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          }
+        },
+        "Lead_items": {
+          "runAfter": {
+            "Due_calls": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "75760578-a2ee-4100-821e-2a4dfcce6d0d"
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Due_leads')?['body/value']",
+            "select": {
+              "id": "@item()?['vn_leadid']",
+              "kind": "Lead",
+              "name": "@item()?['vn_name']",
+              "due": "@substring(item()?['vn_nextfollowupdate'], 0, 10)",
+              "owner": "@item()?['_ownerid_value']"
+            }
+          }
+        },
+        "Task_items": {
+          "runAfter": {
+            "Lead_items": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "12810da1-c9c7-48e0-80d9-fe148234dc01"
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Due_tasks')?['body/value']",
+            "select": {
+              "id": "@item()?['activityid']",
+              "kind": "Task",
+              "name": "@item()?['subject']",
+              "due": "@substring(item()?['scheduledend'], 0, 10)",
+              "owner": "@item()?['_ownerid_value']"
+            }
+          }
+        },
+        "Call_items": {
+          "runAfter": {
+            "Task_items": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4445ba1f-7626-49bb-8b49-0ef58e9852b8"
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Due_calls')?['body/value']",
+            "select": {
+              "id": "@item()?['activityid']",
+              "kind": "Call",
+              "name": "@item()?['subject']",
+              "due": "@substring(item()?['scheduledend'], 0, 10)",
+              "owner": "@item()?['_ownerid_value']"
+            }
+          }
+        },
+        "All_items": {
+          "runAfter": {
+            "Call_items": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e8669ea7-c5d1-4b5e-a4ae-13df5c1a3c7e"
+          },
+          "type": "Compose",
+          "inputs": "@union(body('Lead_items'), body('Task_items'), body('Call_items'))"
+        },
+        "Owner_list": {
+          "runAfter": {
+            "All_items": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "cab4b23a-2595-491e-b716-24e779b61eac"
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('All_items')",
+            "select": "@item()?['owner']"
+          }
+        },
+        "For_each_owner": {
+          "foreach": "@union(body('Owner_list'), body('Owner_list'))",
+          "actions": {
+            "Owner_items": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "70488556-95ec-4233-9ac1-0aa46cc7c33a"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('All_items')",
+                "where": "@equals(item()?['owner'], items('For_each_owner'))"
+              }
+            },
+            "Owner_lines": {
+              "runAfter": {
+                "Owner_items": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "31d4bc66-d41c-477d-a284-0a4f6baa3981"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@take(sort(body('Owner_items'), 'due'), 5)",
+                "select": "@concat(item()?['kind'], ' \"', item()?['name'], '\" (', item()?['due'], ')')"
+              }
+            },
+            "Remind_owner": {
+              "runAfter": {
+                "Owner_lines": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "840f2a79-f6a2-44f4-81c6-7ff3371b986d"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@items('For_each_owner')",
+                  "text_1": "Daily reminder @{outputs('Today')}",
+                  "text_2": "@{length(body('Owner_items'))} due or overdue",
+                  "text_3": "Oldest first: @{join(body('Owner_lines'), '; ')}",
+                  "text_4": "?pagetype=dashboard&id=88eb1960-abe8-f111-84e7-7ced8d420da8",
+                  "text_5": "digest:@{outputs('Today')}:@{items('For_each_owner')}"
+                }
+              }
+            },
+            "Reminder_not_sent": {
+              "actions": {
+                "Add_reminder_problem": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d60f7009-2d54-4186-9254-067089dff020"
+                  },
+                  "type": "AppendToStringVariable",
+                  "inputs": {
+                    "name": "Problems",
+                    "value": "Reminder not sent to owner @{items('For_each_owner')}: @{outputs('Remind_owner')?['body/detail']}. "
+                  }
+                }
+              },
+              "runAfter": {
+                "Remind_owner": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Remind_owner')?['body/sent']",
+                      "@false"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "309cc60a-88e2-4805-920d-7d840b637e16"
+              },
+              "type": "If"
+            },
+            "Overdue_items": {
+              "runAfter": {
+                "Reminder_not_sent": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5e94071b-3f02-4684-8b40-e1c6adf74653"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Owner_items')",
+                "where": "@lessOrEquals(ticks(item()?['due']), ticks(outputs('Escalate_before')))"
+              }
+            },
+            "Has_overdue_items": {
+              "actions": {
+                "Get_owner": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "c17823a6-6676-4a9f-91d0-1e979089713f"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "systemusers",
+                      "recordId": "@items('For_each_owner')",
+                      "$select": "fullname,_parentsystemuserid_value"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Has_manager": {
+                  "actions": {
+                    "Overdue_lines": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "6f560e5b-7298-484a-a8a4-533146662a2f"
+                      },
+                      "type": "Select",
+                      "inputs": {
+                        "from": "@take(sort(body('Overdue_items'), 'due'), 5)",
+                        "select": "@concat(item()?['kind'], ' \"', item()?['name'], '\" (', item()?['due'], ')')"
+                      }
+                    },
+                    "Escalate_to_manager": {
+                      "runAfter": {
+                        "Overdue_lines": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "f39cf09e-9c93-4b02-8254-1e3790490210"
+                      },
+                      "type": "Workflow",
+                      "inputs": {
+                        "host": {
+                          "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                        },
+                        "body": {
+                          "text": "@outputs('Get_owner')?['body/_parentsystemuserid_value']",
+                          "text_1": "Escalation @{outputs('Today')}",
+                          "text_2": "@{outputs('Get_owner')?['body/fullname']} has @{length(body('Overdue_items'))} overdue",
+                          "text_3": "@{int(string(parameters('Escalation Days (vn_EscalationDays)')))} or more days overdue: @{join(body('Overdue_lines'), '; ')}",
+                          "text_4": "?pagetype=dashboard&id=517ad394-ade8-f111-84e7-7ced8d420da8",
+                          "text_5": "escalation:@{outputs('Today')}:@{items('For_each_owner')}"
+                        }
+                      }
+                    },
+                    "Escalation_not_sent": {
+                      "actions": {
+                        "Add_escalation_problem": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "cb747380-e972-429e-b036-8995f1d7f03f"
+                          },
+                          "type": "AppendToStringVariable",
+                          "inputs": {
+                            "name": "Problems",
+                            "value": "Escalation not sent for @{outputs('Get_owner')?['body/fullname']}: @{outputs('Escalate_to_manager')?['body/detail']}. "
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Escalate_to_manager": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "and": [
+                          {
+                            "equals": [
+                              "@outputs('Escalate_to_manager')?['body/sent']",
+                              "@false"
+                            ]
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "5262dcab-8414-40ad-bf52-eece4162d73b"
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {
+                    "Get_owner": [
+                      "Succeeded"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "Add_no_manager_problem": {
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "db060935-35d9-4209-8654-7deeef8e5ed0"
+                        },
+                        "type": "AppendToStringVariable",
+                        "inputs": {
+                          "name": "Problems",
+                          "value": "No manager set for @{outputs('Get_owner')?['body/fullname']}, @{length(body('Overdue_items'))} overdue not escalated. "
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@empty(outputs('Get_owner')?['body/_parentsystemuserid_value'])",
+                          "@false"
+                        ]
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "5994d22a-1919-40d3-b468-13629ce459f3"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Overdue_items": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(body('Overdue_items'))",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "aeca0206-26b5-435a-bd7c-a5f4d09bbd34"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Owner_list": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1cb01340-f7ce-4b4d-88f7-85758d063353"
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Run_summary": {
+          "runAfter": {
+            "For_each_owner": [
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d09f246e-0c39-4ee7-888a-dcab8d6a7f9d"
+          },
+          "type": "Compose",
+          "inputs": {
+            "date": "@outputs('Today')",
+            "escalateBefore": "@outputs('Escalate_before')",
+            "items": "@length(outputs('All_items'))",
+            "owners": "@length(union(body('Owner_list'), body('Owner_list')))",
+            "problems": "@variables('Problems')"
+          }
+        },
+        "Has_problems": {
+          "actions": {
+            "Stop_with_problems": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "e1aaf6b9-4d05-49bc-9331-c6e8bd9a5d68"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "REMINDERS",
+                  "message": "@{variables('Problems')}"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Run_summary": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@empty(variables('Problems'))",
+                  "@false"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "172d30de-3004-42af-a67a-fa7dcf463c4a"
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,335 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_VNEXTDataverseWorker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "955bb8aa-3ac8-4e1c-abd1-bb8cac190dff"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "RecipientUserId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "systemuserid of the person to notify",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "Category",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Short type, for example Follow-up",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "Title",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Short title",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "Message",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Message text",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_4": {
+                  "title": "RecordUrl",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Link to the record, for example ?pagetype=entitylist&etn=vn_lead",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_5": {
+                  "title": "CorrelationId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Id that links this message to the calling flow run",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4",
+                "text_5"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Init_Sent": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "c9ac7b3f-0180-4b43-b5bb-754cca4cb77a"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Sent",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Init_Detail": {
+          "runAfter": {
+            "Init_Sent": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "98b898cb-332e-478a-ad15-becbf1a24d30"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Detail",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Try": {
+          "actions": {
+            "Get_recipient": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "a96097a7-9bb3-4a86-8edd-5ddd5e8a84f3"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@triggerBody()['text']",
+                  "$select": "fullname,isdisabled"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Recipient_is_active": {
+              "actions": {
+                "Send_notification": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "a9653e6b-9f89-4602-b208-41edd5912dea"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "PerformUnboundAction",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "actionName": "SendAppNotification",
+                      "item/Title": "@{triggerBody()['text_1']}: @{triggerBody()['text_2']}",
+                      "item/Recipient": "systemusers(@{triggerBody()['text']})",
+                      "item/Body": "@triggerBody()['text_3']",
+                      "item/IconType": 100000000,
+                      "item/ToastType": 200000000,
+                      "item/Actions": {
+                        "@@odata.type": "Microsoft.Dynamics.CRM.expando",
+                        "actions@odata.type": "#Collection(Microsoft.Dynamics.CRM.expando)",
+                        "actions": [
+                          {
+                            "title": "Open record",
+                            "data": {
+                              "@@odata.type": "#Microsoft.Dynamics.CRM.expando",
+                              "type": "url",
+                              "url": "@triggerBody()['text_4']",
+                              "navigationTarget": "inline"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  }
+                },
+                "Set_Sent": {
+                  "runAfter": {
+                    "Send_notification": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "c19923d4-f7e1-413e-b6b7-5c1da3555a51"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "Sent",
+                    "value": true
+                  }
+                },
+                "Set_Detail_sent": {
+                  "runAfter": {
+                    "Set_Sent": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "1f8937fb-57fe-4f0b-968b-74d5ec0d65e9"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "Detail",
+                    "value": "Sent"
+                  }
+                }
+              },
+              "runAfter": {
+                "Get_recipient": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Set_Detail_disabled": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "567ecb93-66ef-4f48-b8da-38102fb9e963"
+                    },
+                    "type": "SetVariable",
+                    "inputs": {
+                      "name": "Detail",
+                      "value": "Recipient is disabled"
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Get_recipient')?['body/isdisabled']",
+                      false
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "6f72d10a-8e4a-4966-b4d5-640c8c489d3a"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Init_Detail": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4019f229-5036-4188-8f09-758f41b7082f"
+          },
+          "type": "Scope"
+        },
+        "Catch": {
+          "runAfter": {
+            "Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "Set_Detail_failed": {
+              "runAfter": {},
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Detail",
+                "value": "@concat('Notification failed. See WF00 run ', workflow()?['run']?['name'])"
+              }
+            }
+          }
+        },
+        "Return_result": {
+          "runAfter": {
+            "Catch": [
+              "Succeeded",
+              "Skipped"
+            ]
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "sent": "@variables('Sent')",
+              "detail": "@variables('Detail')"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "sent": {
+                  "title": "Sent",
+                  "type": "boolean",
+                  "x-ms-dynamically-added": true
+                },
+                "detail": {
+                  "title": "Detail",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

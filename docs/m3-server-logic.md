@@ -136,6 +136,7 @@ Users run the commands from the command bar. The buttons are modern commands (`a
 | Opportunity form | **Advance Stage** | Asks for confirmation, then calls `vn_TransitionOpportunity` with `Advance` to the next stage |
 | Opportunity form | **Mark Won** | Close stage only. Dialog asks for the close date and comments. |
 | Opportunity form | **Mark Lost** | Dialog asks for the loss reason, close date and comments |
+| Opportunity form | **Submit for Approval**, **Cancel Approval** | Call `vn_ManageDealApproval`; see [m5-automation-approvals.md](m5-automation-approvals.md) |
 | Opportunity form, Lines grid | **Add Line** | Dialog asks for the product, quantity and discount, and shows a live gross / discount / net preview |
 | Lines grid | **Remove Line** | Removes the selected lines after confirmation |
 
@@ -224,6 +225,7 @@ Task, Phone Call and Email (Email since 23 Dec 2026):
 | CRM017 | Delete not allowed |
 | CRM018 | Ownership change not allowed |
 | CRM021 | Record changed since it was read: refresh and retry |
+| CRM022 | Deal does not need approval |
 
 Every message ends with `(Correlation: <guid>)`. Search the plug-in trace log for that id.
 
@@ -256,8 +258,9 @@ Custom API plug-ins are attached through the API's Plugin Type, not through step
 | `vn_ApprovalAmount` | Number | 50000 (USD) |
 | `vn_ApprovalDiscount` | Number | 10 |
 | `vn_MaxDiscount` | Number | 30 |
-| `vn_StaleDays` | Number | 14 (M5) |
-| `vn_EscalationDays` | Number | 7 (M5) |
+| `vn_StaleDays` | Number | 14 |
+| `vn_EscalationDays` | Number | 7 (WF02) |
+| `vn_AutomationWorkerId` | Text | systemuserid of the Automation Worker (M5) |
 
 The policy values are read by `PolicySettings`; a missing or invalid value fails with CRM009.
 
@@ -320,7 +323,7 @@ Run on 17 December 2026 against the development environment, using the M2 test u
 4. Qualifying as a user who has Create rights on the BPF (for example a System Administrator) failed with CRM005 "BPF instance already exists". Dataverse starts the BPF automatically for such users, and the code then tried to create a second one. The code now adopts the automatically created instance when it's active and at Qualify. Verified as both a System Administrator and Rep A1: exactly one BPF instance each time.
 
 **Not yet covered:**
-- Won **with** an approved request (≥ 50,000 or > 10% discount). Approval requests are created by EXT13 (M5). The "blocked without approval" side is tested (#33).
+- ~~Won **with** an approved request.~~ Tested on 24 December 2026; see [m5-automation-approvals.md](m5-automation-approvals.md#test-results-24-december-2026).
 - A successful command run from the app's buttons by a sales user. The server path is tested through the Web API, and the button and dialog path was tested up to the server's answer. See the note under Command buttons.
 - Automated tests. The scenarios above were run by hand.
 
@@ -330,5 +333,5 @@ Run on 17 December 2026 against the development environment, using the M2 test u
 
 1. ~~Replace the internal writer placeholder with a dedicated least-privilege application user.~~ Done 22 Dec 2026.
 2. ~~Export and unpack the solution.~~ Done.
-3. Implement EXT13 `vn_ManageDealApproval` (M5) with Submit/Cancel commands, then run the Won and approval tests (including supersede by the new internal writer).
+3. ~~Implement EXT13 `vn_ManageDealApproval` with Submit/Cancel commands and test Won with an approval.~~ Done in M5.
 4. Sign in as Rep A1 and click through Qualify → Add Line → Advance Stage → Mark Won once, to confirm the buttons end to end.

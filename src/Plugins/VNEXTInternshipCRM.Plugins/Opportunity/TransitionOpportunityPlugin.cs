@@ -203,12 +203,15 @@ namespace VNEXTInternshipCRM.Plugins.Opportunity
                 throw CrmPluginException.Create("CRM012", "This deal needs a current Manager approval before it can be Won.");
 
             Entity request = service.Retrieve("vn_approvalrequest", requestRef.Id,
-                new ColumnSet("vn_result", "vn_opportunity", "vn_dealowner", "vn_total", "vn_maximumdiscount"));
+                new ColumnSet("vn_result", "vn_opportunity", "vn_dealowner", "vn_approver", "vn_responder", "vn_total", "vn_maximumdiscount"));
+
+            Guid? approverId = request.GetAttributeValue<EntityReference>("vn_approver")?.Id;
 
             bool matches =
                 (request.GetAttributeValue<OptionSetValue>("vn_result")?.Value ?? -1) == ApprovalResult.Approved &&
                 request.GetAttributeValue<EntityReference>("vn_opportunity")?.Id == opportunity.Id &&
                 request.GetAttributeValue<EntityReference>("vn_dealowner")?.Id == opportunity.GetAttributeValue<EntityReference>("ownerid")?.Id &&
+                approverId.HasValue && request.GetAttributeValue<EntityReference>("vn_responder")?.Id == approverId &&
                 request.GetAttributeValue<Money>("vn_total")?.Value == total &&
                 GetDecimal(request, "vn_maximumdiscount") == maxDiscount;
 

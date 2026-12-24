@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Reason">
+  <description default="What happened, for people to read.">
+    <label description="What happened, for people to read." languagecode="1033" />
+  </description>
+  <displayname default="Reason">
+    <label description="Reason" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>Reason</name>
+  <type>10</type>
+</customapiresponseproperty>

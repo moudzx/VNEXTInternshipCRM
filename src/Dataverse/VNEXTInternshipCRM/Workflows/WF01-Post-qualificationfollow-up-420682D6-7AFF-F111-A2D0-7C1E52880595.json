@@ -1,0 +1,367 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_VNEXTDataverseWorker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_Lead_is_qualified": {
+          "metadata": {
+            "operationMetadataId": "677ef6a2-d798-46b5-9c29-875f58292233"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "vn_lead",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "statuscode",
+              "subscriptionRequest/filterexpression": "statuscode eq 2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Task_key": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "0fbe6bb7-acb8-445b-a7c1-6ef98191eab1"
+          },
+          "type": "Compose",
+          "inputs": "@concat('postqual:', toLower(triggerOutputs()?['body/vn_leadid']))"
+        },
+        "Get_lead": {
+          "runAfter": {
+            "Task_key": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "401a681e-a06e-4f61-9677-b9bfc87047cd"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_leads",
+              "recordId": "@triggerOutputs()?['body/vn_leadid']",
+              "$select": "vn_name,statuscode,vn_qualifiedon,_vn_opportunity_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Lead_is_qualified": {
+          "actions": {},
+          "runAfter": {
+            "Get_lead": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Stop_not_qualified": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "e1dd97b9-70c8-45fa-805a-8c0917e28a3b"
+                },
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Get_lead')?['body/statuscode']",
+                  2
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@outputs('Get_lead')?['body/_vn_opportunity_value']",
+                    "@null"
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "346f367c-b6ed-4ff8-aa29-0c5a5974d90c"
+          },
+          "type": "If"
+        },
+        "Get_opportunity": {
+          "runAfter": {
+            "Lead_is_qualified": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7ede7e25-56ac-4df5-bfe5-67e142dc9503"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_opportunities",
+              "recordId": "@outputs('Get_lead')?['body/_vn_opportunity_value']",
+              "$select": "vn_name,_ownerid_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Find_task": {
+          "runAfter": {
+            "Get_opportunity": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4c7b7300-1fea-41f2-8b57-520a3afcd309"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "tasks",
+              "$select": "activityid",
+              "$filter": "vn_automationkey eq '@{outputs('Task_key')}'",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Task_is_missing": {
+          "actions": {
+            "Create_task": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "066068ae-d0a6-475b-8187-c3f707d9ff94"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "tasks",
+                  "item/subject": "Follow up on @{outputs('Get_opportunity')?['body/vn_name']}",
+                  "item/scheduledend": "@concat(formatDateTime(addDays(outputs('Get_lead')?['body/vn_qualifiedon'], 1), 'yyyy-MM-dd'), 'T09:00:00Z')",
+                  "item/prioritycode": 1,
+                  "item/vn_automationkey": "@outputs('Task_key')",
+                  "item/regardingobjectid_vn_opportunity_task@odata.bind": "@concat('vn_opportunities(', outputs('Get_opportunity')?['body/vn_opportunityid'], ')')",
+                  "item/ownerid_task@odata.bind": "@concat('systemusers(', outputs('Get_opportunity')?['body/_ownerid_value'], ')')"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Notify_owner": {
+              "runAfter": {
+                "Create_task": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "06bb2b1b-9cfc-4d4c-a180-d17eda160f6a"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "fe4dbf42-75ff-f111-a2d0-7c1e52880595"
+                },
+                "body": {
+                  "text": "@outputs('Get_opportunity')?['body/_ownerid_value']",
+                  "text_1": "Follow-up",
+                  "text_2": "@outputs('Get_opportunity')?['body/vn_name']",
+                  "text_3": "Your Lead is qualified. A follow-up task is due tomorrow at 09:00 UTC.",
+                  "text_4": "@concat('?pagetype=entityrecord&etn=vn_opportunity&id=', outputs('Get_opportunity')?['body/vn_opportunityid'])",
+                  "text_5": "@workflow()?['run']?['name']"
+                }
+              }
+            },
+            "Notification_failed": {
+              "actions": {
+                "Stop_notification_failed": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "12e778b3-5337-45e5-bd1a-0e9dcb475484"
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "NOTIFY",
+                      "message": "@{outputs('Notify_owner')?['body/detail']}"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Notify_owner": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Notify_owner')?['body/sent']",
+                      "@false"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "388ba5ca-950b-4eb8-b187-ded5212dbd61"
+              },
+              "type": "If"
+            },
+            "Reread_task": {
+              "runAfter": {
+                "Create_task": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "849024cb-017e-4c71-a3ce-13b60c60e69a"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "tasks",
+                  "$select": "activityid",
+                  "$filter": "vn_automationkey eq '@{outputs('Task_key')}'",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Another_run_created_it": {
+              "actions": {
+                "Stop_already_created": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "8e7d78f9-9176-4d8d-bd86-471e1ac30b25"
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Succeeded"
+                  }
+                }
+              },
+              "runAfter": {
+                "Reread_task": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Stop_task_not_created": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "baf2dc77-7019-48ab-8a11-6a90d081f069"
+                    },
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "code": "TASK",
+                        "message": "The follow-up task could not be created."
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@empty(outputs('Reread_task')?['body/value'])",
+                      "@false"
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "aa969ae3-203b-4e2c-a233-e8608366b9d4"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Find_task": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@empty(outputs('Find_task')?['body/value'])",
+                  "@true"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9f28fe79-8371-4346-9fa3-86bd88413052"
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

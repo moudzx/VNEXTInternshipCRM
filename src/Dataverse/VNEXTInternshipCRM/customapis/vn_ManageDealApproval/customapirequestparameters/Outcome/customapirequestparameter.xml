@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Outcome">
+  <description default="RecordDecision only: Approve or Reject.">
+    <label description="RecordDecision only: Approve or Reject." languagecode="1033" />
+  </description>
+  <displayname default="Outcome">
+    <label description="Outcome" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>Outcome</name>
+  <type>10</type>
+</customapirequestparameter>

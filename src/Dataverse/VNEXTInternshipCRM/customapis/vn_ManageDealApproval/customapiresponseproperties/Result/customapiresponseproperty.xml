@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Result">
+  <description default="Stored result of the request.">
+    <label description="Stored result of the request." languagecode="1033" />
+  </description>
+  <displayname default="Result">
+    <label description="Result" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>Result</name>
+  <type>7</type>
+</customapiresponseproperty>
